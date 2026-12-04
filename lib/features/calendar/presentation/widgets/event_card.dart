@@ -9,6 +9,7 @@ import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
 import 'package:sky_app/core/widgets/cover_image.dart';
+import 'package:sky_app/core/widgets/status_chip.dart';
 import 'package:sky_app/features/calendar/data/models/event_model.dart';
 import 'package:sky_app/features/calendar/data/services/event_palette_service.dart';
 import 'package:sky_app/features/calendar/presentation/pages/event_detail/event_detail_page.dart';
@@ -31,9 +32,6 @@ class EventCard extends StatefulWidget {
 
 class _EventCardState extends State<EventCard> {
   static const double _descriptionLineHeight = 1.35;
-
-  /// Durum etiketinin zemini: rengin bu kadar saydamı.
-  static const double _statusTint = 0.14;
 
   EventModel get event => widget.event;
 
@@ -120,7 +118,7 @@ class _EventCardState extends State<EventCard> {
         ),
         if (_status case (final label, final color)) ...[
           const SizedBox(width: AppSizes.midSpace),
-          _statusChip(context, label, color),
+          StatusChip(label: label, color: color),
         ],
       ],
     );
@@ -131,23 +129,6 @@ class _EventCardState extends State<EventCard> {
     if (event.isDraft) return ('Taslak', AppColors.orange);
     if (event.isCancelled) return ('İptal', AppColors.red);
     return null;
-  }
-
-  Widget _statusChip(BuildContext context, String label, Color color) {
-    return Container(
-      padding: AppPaddings.teamChip,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: _statusTint),
-        borderRadius: AppRadiuses.stadiumBorderRadius,
-      ),
-      child: Text(
-        label,
-        style: context.textTheme.labelMedium?.copyWith(
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
   }
 
   Widget _description(BuildContext context) {

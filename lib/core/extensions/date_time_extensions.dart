@@ -11,3 +11,10 @@ extension ApiDateTime on DateTime {
     return DateTime.tryParse(value)?.toLocal();
   }
 }
+
+/// Ekranda gösterilen tarih: `04.12.2026` (etkinlik kartlarıyla aynı biçim).
+extension DisplayDate on DateTime {
+  String get displayDate =>
+      '${day.toString().padLeft(2, '0')}.'
+      '${month.toString().padLeft(2, '0')}.$year';
+}

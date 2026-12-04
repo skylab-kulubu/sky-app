@@ -66,6 +66,30 @@ class EventProvider extends ChangeNotifier {
         .toList();
   }
 
+  /// Aramaya uyanlar ikiye ayrılmış: bitmemişler en yakın önce, geçmişler en
+  /// yeni önce. Sunucu sırası eskiden yeniye; yaklaşanlar listenin dibinde
+  /// kalıyordu.
+  ({List<EventModel> upcoming, List<EventModel> past}) get searchedByTime {
+    final upcoming = <EventModel>[];
+    final past = <EventModel>[];
+    for (final event in searchedEvents) {
+      (event.isUpcoming ? upcoming : past).add(event);
+    }
+    upcoming.sort((a, b) => _byStart(a, b));
+    past.sort((a, b) => _byStart(a, b, newestFirst: true));
+    return (upcoming: upcoming, past: past);
+  }
+
+  /// Başlangıca göre; tarihi okunamayan en sona.
+  static int _byStart(EventModel a, EventModel b, {bool newestFirst = false}) {
+    final aStart = a.startDateTime;
+    final bStart = b.startDateTime;
+    if (aStart == null || bStart == null) {
+      return (aStart == null ? 1 : 0) - (bStart == null ? 1 : 0);
+    }
+    return newestFirst ? bStart.compareTo(aStart) : aStart.compareTo(bStart);
+  }
+
   /// Büyük/küçük harf ve i/ı farkını yok sayar; `toLowerCase` Türkçeyi bilmiyor
   /// ("İ" → "i̇").
   static String _normalize(String value) => value

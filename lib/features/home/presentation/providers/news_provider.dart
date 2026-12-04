@@ -2,6 +2,7 @@ import 'dart:developer';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:sky_app/core/services/api_exception.dart';
+import 'package:sky_app/features/home/data/models/news_capabilities.dart';
 import 'package:sky_app/features/home/data/models/news_item.dart';
 import 'package:sky_app/features/home/data/services/news_service.dart';
 
@@ -33,13 +34,20 @@ class NewsProvider extends ChangeNotifier {
 
   Future<void> refresh() => _load();
 
-  /// Oluşturulan ya da güncellenen haberi listeye yansıtır. CMS oluşturma
-  /// tarihi döndürmediği için yeni haber başa ekleniyor.
-  void upsert(NewsItem item) {
-    final exists = _news.any((n) => n.slug == item.slug);
-    _news = exists
-        ? [for (final n in _news) n.slug == item.slug ? item : n]
-        : [item, ..._news];
+  NewsCapabilities _capabilities = NewsCapabilities.none;
+
+  /// Core'un haber yetkileri; "Haber Oluştur" ve düzenleme bunlara göre.
+  NewsCapabilities get capabilities => _capabilities;
+
+  /// Yetkileri core'dan okur (oturum açılınca). Okunamazsa yetki yok sayılıyor;
+  /// asıl kararı her istekte core veriyor.
+  Future<void> loadCapabilities() async {
+    try {
+      _capabilities = await _service.fetchCapabilities();
+    } catch (e) {
+      log('Haber yetkileri alınamadı: $e');
+      _capabilities = NewsCapabilities.none;
+    }
     notifyListeners();
   }
 

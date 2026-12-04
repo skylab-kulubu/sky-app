@@ -22,14 +22,33 @@ class CoreApi {
   static Future<Object?> get(String path, {Map<String, dynamic>? query}) =>
       _send(() => _dio.get<dynamic>('$prefix$path', queryParameters: query));
 
-  static Future<Object?> post(String path, {Object? body}) =>
-      _send(() => _dio.post<dynamic>('$prefix$path', data: body));
+  /// [headers] isteğe özel başlıklar (ör. haberlerde `If-Match`).
+  static Future<Object?> post(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) => _send(
+    () => _dio.post<dynamic>(
+      '$prefix$path',
+      data: body,
+      options: Options(headers: headers),
+    ),
+  );
 
   static Future<Object?> put(String path, {Object? body}) =>
       _send(() => _dio.put<dynamic>('$prefix$path', data: body));
 
-  static Future<Object?> patch(String path, {Object? body}) =>
-      _send(() => _dio.patch<dynamic>('$prefix$path', data: body));
+  static Future<Object?> patch(
+    String path, {
+    Object? body,
+    Map<String, String>? headers,
+  }) => _send(
+    () => _dio.patch<dynamic>(
+      '$prefix$path',
+      data: body,
+      options: Options(headers: headers),
+    ),
+  );
 
   static Future<void> delete(String path) =>
       _send(() => _dio.delete<dynamic>('$prefix$path'));

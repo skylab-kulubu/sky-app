@@ -23,6 +23,7 @@ import 'package:sky_app/features/calendar/presentation/pages/door_scanner/door_s
 import 'package:sky_app/features/calendar/presentation/pages/event_create/event_create_page.dart';
 import 'package:sky_app/features/calendar/presentation/pages/event_detail/event_detail_page.dart';
 import 'package:sky_app/features/home/presentation/pages/news_edit/news_edit_page.dart';
+import 'package:sky_app/features/home/presentation/providers/news_provider.dart';
 import 'package:sky_app/features/team/presentation/pages/team_edit/team_edit_page.dart';
 import 'package:sky_app/features/calendar/presentation/providers/event_provider.dart';
 import 'package:sky_app/features/team/presentation/providers/team_provider.dart';

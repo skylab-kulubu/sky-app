@@ -25,10 +25,6 @@ class User {
 
   bool get _hasCmsAccess => cmsRoles.contains('cms:access');
 
-  /// Haber oluşturup düzenleyebilir mi: CMS `cms:access` ile YK/DK/ADMIN grubu
-  /// istiyor. Kararı CMS veriyor; core'un "DK salt okur" kuralı buraya girmiyor.
-  bool get canManageNews => _hasCmsAccess && isPrivileged;
-
   /// Ekibin CMS sayfasını düzenleyebilir mi: `cms:access` ve o ekibin lider
   /// ya da koordinatör alt grubu. [teamKey] büyük harfli grup adı (`MOBILAB`).
   bool canEditTeam(String teamKey) =>

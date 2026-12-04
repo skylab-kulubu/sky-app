@@ -16,6 +16,8 @@ abstract class ShellPagemodel extends State<ShellPage> {
     super.initState();
     searchController.addListener(_onSearchChanged);
     unawaited(_checkDoorEvents());
+    // "Haber Oluştur" core'un haber yetkilerine bağlı; token'dan çıkmıyor.
+    unawaited(context.read<NewsProvider>().loadCapabilities());
 
     // "Ekibi Düzenle" satırı için ekiplerin CMS kaydı gerekiyor; Ekipler
     // sekmesi hiç açılmadan da menüde görünsün. Kare bitişi bekleniyor:
@@ -70,7 +72,7 @@ abstract class ShellPagemodel extends State<ShellPage> {
         .toList();
 
     return [
-      if (user.canManageNews)
+      if (context.watch<NewsProvider>().capabilities.canWrite)
         NavMenuAction(
           icon: AppIcons.createNews,
           label: 'Haber Oluştur',

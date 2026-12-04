@@ -65,10 +65,12 @@ class _CalendarPageState extends CalendarPagemodel {
 
     if (eventProvider.events.isEmpty) return _scrollable(_empty(context));
 
-    final events = eventProvider.searchedEvents;
-    if (events.isEmpty) return _scrollable(_noResults(context));
+    final (:upcoming, :past) = eventProvider.searchedByTime;
+    if (upcoming.isEmpty && past.isEmpty) {
+      return _scrollable(_noResults(context));
+    }
 
-    return _list(events);
+    return _list(upcoming, past);
   }
 
   /// Liste dışındaki durumları kaydırılabilir yapar; `Center` doğrudan verilirse
@@ -119,23 +121,53 @@ class _CalendarPageState extends CalendarPagemodel {
     );
   }
 
-  Widget _list(List<EventModel> events) {
-    return ListView.separated(
+  /// Yaklaşanlar üstte, geçmişler kendi başlığının altında. Satırlar tek
+  /// listede tembel kuruluyor; çok kapaklı listede hepsi birden kurulmasın.
+  Widget _list(List<EventModel> upcoming, List<EventModel> past) {
+    final rows = <Widget Function()>[
+      for (final event in upcoming) () => _card(event),
+      if (past.isNotEmpty) () => _pastHeader(isFirst: upcoming.isEmpty),
+      for (final event in past) () => _card(event),
+    ];
+
+    return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: AppPaddings.mainPaddingAll,
       // Son kart yüzen navbar'ın altında kalmasın diye listeye bir öğe
       // fazla pay bırakılıyor.
-      itemCount: events.length + 1,
-      separatorBuilder: (_, _) =>
-          const SizedBox(height: CalendarPagemodel._cardGap),
+      itemCount: rows.length + 1,
       itemBuilder: (context, index) {
-        if (index == events.length) {
+        if (index == rows.length) {
           return const SizedBox(height: AppSizes.navBarClearance);
         }
-
-        final event = events[index];
-        return EventCard(key: Key(event.id), event: event);
+        return rows[index]();
       },
+    );
+  }
+
+  /// Ana sayfadaki bölüm başlıklarıyla ("Yaklaşan Etkinlikler") aynı stil.
+  /// Üstteki kartın alt boşluğu da sayılınca bölümler arası 32 px.
+  Widget _pastHeader({required bool isFirst}) {
+    return Padding(
+      padding: EdgeInsets.only(
+        top: isFirst ? 0 : CalendarPagemodel._sectionGap,
+        bottom: CalendarPagemodel._cardGap,
+      ),
+      child: Text(
+        'Geçmiş Etkinlikler',
+        style: context.textTheme.titleLarge?.copyWith(
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  /// Kartın altındaki boşluk ayraç görevinde; başlık kendi boşluğunu taşıyor.
+  Widget _card(EventModel event) {
+    return Padding(
+      key: Key(event.id),
+      padding: const EdgeInsets.only(bottom: CalendarPagemodel._cardGap),
+      child: EventCard(event: event),
     );
   }
 

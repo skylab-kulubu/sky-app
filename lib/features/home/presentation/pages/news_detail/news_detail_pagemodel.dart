@@ -12,8 +12,13 @@ abstract class NewsDetailPagemodel extends State<NewsDetailPage> {
   NewsItem get _latest =>
       context.read<NewsProvider>().itemBySlug(widget.item.slug) ?? widget.item;
 
+  /// Core'a göre haber yazabilen ve kaydın core kimliği olan haberde.
+  /// Haberin kendisine yetkisi düzenleme açılırken soruluyor.
   bool get canEdit =>
-      context.watch<UserProvider>().user?.canManageNews ?? false;
+      item.coreId.isNotEmpty &&
+      context.watch<NewsProvider>().capabilities.canWrite;
+
+  bool _isOpeningEditor = false;
 
   @override
   void dispose() {
@@ -21,7 +26,39 @@ abstract class NewsDetailPagemodel extends State<NewsDetailPage> {
     super.dispose();
   }
 
-  void onEditPressed() => NewsEditPage.open(context, item: _latest);
+  /// Core kaydını (sürüm, yetki) okuyup düzenlemeyi açar.
+  Future<void> onEditPressed() async {
+    if (_isOpeningEditor) return;
+    _isOpeningEditor = true;
+    final item = _latest;
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final core = await NewsService().fetchCoreNews(item.coreId);
+      if (!mounted) return;
+      if (!core.canWrite) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('Bu haberi düzenleme yetkin yok.')),
+        );
+        return;
+      }
+      await NewsEditPage.open(context, item: item, core: core);
+    } catch (e) {
+      final error = ApiException.from(e);
+      log('Haber düzenlemeye açılamadı: $error');
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(switch (error.statusCode) {
+            // Başka ekibin haberi core'da 404.
+            403 || 404 => 'Bu haberi düzenleme yetkin yok.',
+            _ => error.userMessage,
+          }),
+        ),
+      );
+    } finally {
+      _isOpeningEditor = false;
+    }
+  }
 
   /// Haberi paylaşır: başlık ve uygulamada haberi açan bağlantı.
   Future<void> onSharePressed() async {

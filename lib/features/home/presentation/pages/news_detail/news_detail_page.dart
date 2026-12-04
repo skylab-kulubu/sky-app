@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -6,13 +8,15 @@ import 'package:sky_app/core/constants/app_paddings.dart';
 import 'package:sky_app/core/constants/app_radiuses.dart';
 import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
+import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/services/links_service.dart';
 import 'package:sky_app/core/widgets/app_bar_actions.dart';
 import 'package:sky_app/core/widgets/cover_image.dart';
-import 'package:sky_app/features/auth/presentation/providers/user_provider.dart';
 import 'package:sky_app/features/home/data/models/news_item.dart';
+import 'package:sky_app/features/home/data/services/news_service.dart';
 import 'package:sky_app/features/home/presentation/pages/news_edit/news_edit_page.dart';
 import 'package:sky_app/features/home/presentation/providers/news_provider.dart';
+import 'package:sky_app/features/home/presentation/widgets/news_meta.dart';
 
 part 'news_detail_pagemodel.dart';
 
@@ -172,6 +176,10 @@ class _NewsDetailPageState extends NewsDetailPagemodel {
       ),
       children: [
         _title(context),
+        if (item.formattedDate.isNotEmpty || item.isExpired) ...[
+          const SizedBox(height: AppSizes.midSpace),
+          NewsMeta(item: item),
+        ],
         const SizedBox(height: AppSizes.bigSpace),
         _description(context),
       ],
