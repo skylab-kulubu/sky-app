@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:sky_app/core/router/router_manager.dart';
 import 'package:sky_app/core/theme/theme.dart';
 import 'package:sky_app/core/theme/theme_provider.dart';
+import 'package:sky_app/core/widgets/wide_screen_gate.dart';
 import 'package:sky_app/features/auth/presentation/providers/user_provider.dart';
 
 class MainApp extends StatefulWidget {
@@ -39,7 +40,7 @@ class _MainAppState extends State<MainApp> {
       // splash ve auth gibi AppBar'sız sayfalar için varsayılan buradan.
       builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
         value: _statusBarStyle(Theme.of(context).brightness),
-        child: child ?? const SizedBox.shrink(),
+        child: WideScreenGate(child: child ?? const SizedBox.shrink()),
       ),
     );
   }

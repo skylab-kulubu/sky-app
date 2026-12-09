@@ -53,4 +53,13 @@ class AppSizes {
 
   /// Yüzen navbar'ın altında kalmasın diye listelerin sonuna eklenen pay.
   static const double navBarClearance = 100.0;
+
+  /// Web'de bu genişlikten itibaren ekran telefon sayılmaz ve
+  /// [WideScreenGate] uyarıyı gösterir.
+  static const double wideScreenBreakpoint = 700.0;
+
+  /// Geniş ekran uyarısının içerik genişliği.
+  static const double wideScreenNotice = 360.0;
+
+  static const double wideScreenLogo = 64.0;
 }
