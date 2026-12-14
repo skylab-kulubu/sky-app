@@ -2,14 +2,22 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_custom_tabs/flutter_custom_tabs.dart' as custom_tabs;
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/models/link_item.dart';
+import 'package:sky_app/core/services/handoff_service.dart';
+import 'package:sky_app/core/services/short_link_service.dart';
+import 'package:sky_app/core/widgets/handoff_sheet.dart';
+import 'package:sky_app/features/auth/presentation/providers/user_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class WebviewService {
   /// Android'de sheet'in üst köşeleri. Chrome 16'dan büyüğünü kabul etmiyor;
   /// iOS'taki kadar yuvarlak olamıyor, verilebilecek en yuvarlağı bu.
   static const int _sheetCornerRadius = 16;
+
+  /// Kısa bağlantı çözülürken butona yeniden basılırsa ikinci sheet açılmasın.
+  static bool _isResolving = false;
 
   /// Bağlantıyı alttan açılan bir tarayıcı sheet'inde açar: Android'de Partial
   /// Custom Tabs, iOS'ta `SFSafariViewController`.
@@ -18,12 +26,39 @@ class WebviewService {
   /// kulüp siteleri yeniden şifre sormuyor (bkz.
   /// `AuthService._externalUserAgent`). Android'de sheet Chrome 107+ istiyor,
   /// yoksa tam ekran; hiç açılamazsa uygulamanın webview sayfası.
+  ///
+  /// SKYFORMS istisna: tarayıcıdaki Keycloak oturumu uygulamanınkinden önce
+  /// doluyor ve site kendiliğinden giriş başlatmıyor. Giriş yapmış kullanıcıya
+  /// [HandoffSheet] ile açılıyor; SKYFORMS'a giden kısa bağlantılar da öyle.
   static Future<void> openLink(BuildContext context, LinkItem link) async {
-    final uri = Uri.parse(link.url);
+    var uri = Uri.parse(link.url);
 
     if (kIsWeb) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
       return;
+    }
+
+    if (context.read<UserProvider>().user != null) {
+      if (ShortLinkService.isShortLink(uri)) {
+        if (_isResolving) return;
+        _isResolving = true;
+        uri = await ShortLinkService.resolve(uri);
+        _isResolving = false;
+        if (!context.mounted) return;
+      }
+
+      final formsPath = HandoffService.pathOf(
+        HandoffTarget.forms,
+        uri.toString(),
+      );
+      if (formsPath != null) {
+        await HandoffSheet.show(
+          context,
+          target: HandoffTarget.forms,
+          path: formsPath,
+        );
+        return;
+      }
     }
 
     try {
@@ -38,7 +73,10 @@ class WebviewService {
     }
 
     if (!context.mounted) return;
-    context.push('/webview', extra: {'url': link.url, 'title': link.name});
+    context.push(
+      '/webview',
+      extra: {'url': uri.toString(), 'title': link.name},
+    );
   }
 
   static custom_tabs.CustomTabsOptions _customTabsOptions(
