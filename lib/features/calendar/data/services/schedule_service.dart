@@ -14,7 +14,9 @@ class ScheduleService {
     days.sort((a, b) {
       final aDate = a.startDate;
       final bDate = b.startDate;
-      if (aDate == null || bDate == null) return 0;
+      if (aDate == null || bDate == null) {
+        return (aDate == null ? 1 : 0) - (bDate == null ? 1 : 0);
+      }
       return aDate.compareTo(bDate);
     });
 
@@ -40,7 +42,10 @@ class ScheduleService {
     final aStart = a.startTime;
     final bStart = b.startTime;
     if (aStart != null && bStart != null) return aStart.compareTo(bStart);
-    return a.orderIndex.compareTo(b.orderIndex);
+    if (aStart == null && bStart == null) {
+      return a.orderIndex.compareTo(b.orderIndex);
+    }
+    return aStart == null ? 1 : -1;
   }
 
   Future<void> createDay(EventDay day) =>

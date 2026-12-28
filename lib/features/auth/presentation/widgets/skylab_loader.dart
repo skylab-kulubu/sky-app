@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/widgets/svg_animation_widget.dart';
 import 'package:sky_app/features/auth/presentation/widgets/skylab_animation_logo.dart';
 
@@ -23,13 +24,16 @@ final ShimmerLoopRecipe _skylabLoaderRecipe = ShimmerLoopRecipe(
 );
 
 class SkylabLoader extends StatelessWidget {
-  const SkylabLoader({super.key, this.size = 64, this.color = Colors.white});
+  const SkylabLoader({super.key, this.size = 64, this.color});
 
   final double size;
-  final Color color;
+
+  /// Verilmezse metin rengi; sabit beyaz açık temada görünmüyordu.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
+    final color = this.color ?? context.textPrimary;
     return RepaintBoundary(
       child: SizedBox(
         width: size,

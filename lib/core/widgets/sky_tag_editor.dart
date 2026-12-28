@@ -95,20 +95,27 @@ class SkyTagEditor extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            tag,
-            style: context.textTheme.labelMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-              color: context.textSecondary,
+          Flexible(
+            child: Text(
+              tag,
+              overflow: TextOverflow.ellipsis,
+              style: context.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w500,
+                color: context.textSecondary,
+              ),
             ),
           ),
           const SizedBox(width: AppSizes.midSpace),
-          GestureDetector(
-            onTap: () => _remove(tag),
-            child: AppIcon(
-              AppIcons.close,
-              size: AppSizes.iconSmall,
-              color: context.textTertiary,
+          Semantics(
+            button: true,
+            label: '$tag etiketini kaldır',
+            child: GestureDetector(
+              onTap: () => _remove(tag),
+              child: AppIcon(
+                AppIcons.close,
+                size: AppSizes.iconSmall,
+                color: context.textTertiary,
+              ),
             ),
           ),
         ],

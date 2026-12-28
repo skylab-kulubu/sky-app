@@ -47,6 +47,9 @@ class SettingsTile extends StatelessWidget {
   /// Ayarın güncel değeri; sağ ikondan önce soluk renkte yazılır.
   final String? value;
 
+  /// Uzun değer (ekip, sezon adı) başlığa yer bıraksın.
+  static const double _valueWidthFactor = 0.4;
+
   @override
   Widget build(BuildContext context) {
     return Material(
@@ -61,10 +64,18 @@ class SettingsTile extends StatelessWidget {
               const SizedBox(width: AppSizes.bigSpace),
               Expanded(child: _texts(context)),
               if (value != null) ...[
-                Text(
-                  value!,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.textSecondary,
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth:
+                        MediaQuery.sizeOf(context).width * _valueWidthFactor,
+                  ),
+                  child: Text(
+                    value!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: context.textSecondary,
+                    ),
                   ),
                 ),
                 const SizedBox(width: AppSizes.midSpace),

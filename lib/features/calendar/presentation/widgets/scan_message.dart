@@ -5,8 +5,9 @@ import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
 import 'package:sky_app/core/widgets/sky_button.dart';
 
-/// Okuyucu alanında ve boş/hata durumlarında ortalanmış ikon, başlık ve
-/// açıklama; istenirse altta bir buton ya da yükleniyor göstergesi.
+/// Okuyucu alanının içinde ortalanmış ikon, başlık ve açıklama; istenirse
+/// altta bir buton ya da yükleniyor göstergesi. Sayfayı kaplayan durumlar
+/// [PageMessage] ile.
 class ScanMessage extends StatelessWidget {
   const ScanMessage({
     super.key,
@@ -28,7 +29,7 @@ class ScanMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: AppPaddings.mainPaddingAll,
         child: Column(
           mainAxisSize: MainAxisSize.min,

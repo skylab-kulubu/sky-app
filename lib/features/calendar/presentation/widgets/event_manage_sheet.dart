@@ -25,6 +25,7 @@ class EventManageSheet extends StatelessWidget {
     return showModalBottomSheet<EventManageAction>(
       context: context,
       useRootNavigator: true,
+      isScrollControlled: true,
       backgroundColor: context.backgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadiuses.sheetBorderRadius,
@@ -41,7 +42,7 @@ class EventManageSheet extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: AppPaddings.mainPaddingAll,
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -1,7 +1,11 @@
 part of 'settings_page.dart';
 
 abstract class SettingsPagemodel extends State<SettingsPage> {
+  bool _isLoggingOut = false;
+
   void onLogoutTap() async {
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
     await context.read<UserProvider>().logout();
     if (mounted) context.go('/auth');
   }

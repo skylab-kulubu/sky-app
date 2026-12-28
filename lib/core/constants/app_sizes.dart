@@ -58,8 +58,8 @@ class AppSizes {
   /// [WideScreenGate] uyarıyı gösterir.
   static const double wideScreenBreakpoint = 700.0;
 
-  /// Geniş ekran uyarısının içerik genişliği.
-  static const double wideScreenNotice = 360.0;
+  /// [FullScreenNotice] içeriğinin genişliği.
+  static const double fullScreenNotice = 360.0;
 
-  static const double wideScreenLogo = 64.0;
+  static const double fullScreenNoticeLogo = 64.0;
 }

@@ -9,8 +9,7 @@ import 'package:sky_app/core/constants/app_radiuses.dart';
 import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/services/api_exception.dart';
-import 'package:sky_app/core/widgets/app_icon.dart';
-import 'package:sky_app/core/widgets/sky_button.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 import 'package:sky_app/features/auth/presentation/providers/user_provider.dart';
 import 'package:sky_app/features/team/data/models/team.dart';
 import 'package:sky_app/features/team/presentation/providers/team_provider.dart';
@@ -41,10 +40,10 @@ class _TeamPageState extends TeamPagemodel {
 
     final error = provider.error;
     if (error != null && provider.teams.isEmpty) {
-      return Scaffold(body: _error(context, error, provider.isLoading));
+      return Scaffold(body: _error(error, provider.isLoading));
     }
 
-    if (provider.teams.isEmpty) return Scaffold(body: _empty(context));
+    if (provider.teams.isEmpty) return Scaffold(body: _empty());
 
     return Scaffold(body: _carousel(provider.teams));
   }
@@ -135,8 +134,10 @@ class _TeamPageState extends TeamPagemodel {
     final cardWidth =
         constraints.maxWidth * TeamPagemodel._viewportFraction -
         TeamPagemodel._cardGap.horizontal;
-    final available =
-        constraints.maxHeight - AppSizes.bigSpace - AppSizes.badgeDot;
+    final available = max(
+      0.0,
+      constraints.maxHeight - AppSizes.bigSpace - AppSizes.badgeDot,
+    );
     return (cardWidth / TeamPagemodel._cardAspectRatio).clamp(0.0, available);
   }
 
@@ -180,69 +181,22 @@ class _TeamPageState extends TeamPagemodel {
     );
   }
 
-  Widget _error(BuildContext context, ApiException error, bool isRetrying) {
-    return _message(
-      context,
+  Widget _error(ApiException error, bool isRetrying) {
+    return PageMessage(
       icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
       title: 'Ekipler Yüklenemedi',
       message: error.userMessage,
-      action: SkyButton(
-        text: 'Tekrar Dene',
-        onPressed: onRetry,
-        isLoading: isRetrying,
-      ),
+      onRetry: onRetry,
+      isRetrying: isRetrying,
+      aboveNavBar: true,
     );
   }
 
-  Widget _empty(BuildContext context) {
-    return _message(
-      context,
+  Widget _empty() {
+    return const PageMessage(
       icon: AppIcons.users2,
       title: 'Ekip Yok',
       message: 'Ekipler eklendiğinde burada görünecek.',
-    );
-  }
-
-  Widget _message(
-    BuildContext context, {
-    required String icon,
-    required String title,
-    required String message,
-    Widget? action,
-  }) {
-    return Center(
-      child: Padding(
-        padding: AppPaddings.mainPaddingAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              icon,
-              size: AppSizes.iconLarge,
-              color: context.textTertiary,
-            ),
-            const SizedBox(height: AppSizes.bigSpace),
-            Text(
-              title,
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSizes.smallSpace),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.textTertiary,
-              ),
-            ),
-            if (action != null) ...[
-              const SizedBox(height: AppSizes.largeSpace),
-              action,
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

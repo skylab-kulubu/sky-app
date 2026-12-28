@@ -7,9 +7,8 @@ import 'package:sky_app/core/constants/app_paddings.dart';
 import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/services/api_exception.dart';
-import 'package:sky_app/core/widgets/app_icon.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 import 'package:sky_app/core/widgets/events_refresh_indicator.dart';
-import 'package:sky_app/core/widgets/sky_button.dart';
 import 'package:sky_app/features/calendar/data/models/event_model.dart';
 import 'package:sky_app/features/calendar/presentation/providers/event_provider.dart';
 import 'package:sky_app/features/calendar/presentation/widgets/event_card.dart';
@@ -60,14 +59,14 @@ class _CalendarPageState extends CalendarPagemodel {
     // varken yenileme hatası SnackBar'a düşüyor.
     final error = eventProvider.error;
     if (error != null && eventProvider.events.isEmpty) {
-      return _scrollable(_error(context, error, eventProvider.isLoading));
+      return _scrollable(_error(error, eventProvider.isLoading));
     }
 
-    if (eventProvider.events.isEmpty) return _scrollable(_empty(context));
+    if (eventProvider.events.isEmpty) return _scrollable(_empty());
 
     final (:upcoming, :past) = eventProvider.searchedByTime;
     if (upcoming.isEmpty && past.isEmpty) {
-      return _scrollable(_noResults(context));
+      return _scrollable(_noResults());
     }
 
     return _list(upcoming, past);
@@ -82,42 +81,14 @@ class _CalendarPageState extends CalendarPagemodel {
     );
   }
 
-  Widget _error(BuildContext context, ApiException error, bool isRetrying) {
-    return Center(
-      child: Padding(
-        padding: AppPaddings.mainPaddingAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
-              size: AppSizes.iconLarge,
-              color: context.textTertiary,
-            ),
-            const SizedBox(height: AppSizes.bigSpace),
-            Text(
-              'Etkinlikler Yüklenemedi',
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSizes.smallSpace),
-            Text(
-              error.userMessage,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.textTertiary,
-              ),
-            ),
-            const SizedBox(height: AppSizes.largeSpace),
-            SkyButton(
-              text: 'Tekrar Dene',
-              onPressed: onRetry,
-              isLoading: isRetrying,
-            ),
-          ],
-        ),
-      ),
+  Widget _error(ApiException error, bool isRetrying) {
+    return PageMessage(
+      icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
+      title: 'Etkinlikler Yüklenemedi',
+      message: error.userMessage,
+      onRetry: onRetry,
+      isRetrying: isRetrying,
+      aboveNavBar: true,
     );
   }
 
@@ -171,59 +142,19 @@ class _CalendarPageState extends CalendarPagemodel {
     );
   }
 
-  Widget _empty(BuildContext context) {
-    return _message(
-      context,
+  Widget _empty() {
+    return const PageMessage(
       icon: AppIcons.calendar,
       title: 'Etkinlik Yok',
       message: 'Yeni bir etkinlik açıldığında burada görünecek.',
     );
   }
 
-  Widget _noResults(BuildContext context) {
-    return _message(
-      context,
+  Widget _noResults() {
+    return const PageMessage(
       icon: AppIcons.search,
       title: 'Sonuç Yok',
       message: 'Aramana uyan bir etkinlik bulunamadı.',
-    );
-  }
-
-  Widget _message(
-    BuildContext context, {
-    required String icon,
-    required String title,
-    required String message,
-  }) {
-    return Center(
-      child: Padding(
-        padding: AppPaddings.mainPaddingAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              icon,
-              size: AppSizes.iconLarge,
-              color: context.textTertiary,
-            ),
-            const SizedBox(height: AppSizes.bigSpace),
-            Text(
-              title,
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSizes.smallSpace),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.textTertiary,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

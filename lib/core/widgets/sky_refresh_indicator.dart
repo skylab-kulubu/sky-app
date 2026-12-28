@@ -194,7 +194,11 @@ class _SkyRefreshIndicatorState extends State<SkyRefreshIndicator>
       _ => false,
     };
 
-    if (_pullStarted) _trackPull(notification, isDragging);
+    // Yön değişimi bildirimi parmak ekrandayken de geliyor; çekme bitmiş
+    // sayılmasın.
+    if (_pullStarted && notification is! UserScrollNotification) {
+      _trackPull(notification, isDragging);
+    }
 
     if (_phase == _Phase.idle && previous == 0 && _pullExtent > 0) {
       _spotColors = _shuffledColors();

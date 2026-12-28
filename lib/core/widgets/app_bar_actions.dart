@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:sky_app/core/constants/app_icons.dart';
 import 'package:sky_app/core/constants/app_radiuses.dart';
 import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
@@ -31,6 +32,19 @@ class AppBarActions extends StatelessWidget {
 
   /// Verilmezse dokunma görsel olarak çalışır ama bir şey yapmaz.
   final void Function(String icon)? onIconTap;
+
+  /// Ekran okuyucu ve uzun basma için; ikonların yazısı yok.
+  static const Map<String, String> _labels = {
+    AppIcons.widget: 'Kulüp menüsü',
+    AppIcons.bell: 'Bildirimler',
+    AppIcons.search: 'Ara',
+    AppIcons.close: 'Kapat',
+    AppIcons.settings: 'Ayarlar',
+    AppIcons.myTeam: 'Ekibime git',
+    AppIcons.arrowBack: 'Geri',
+    AppIcons.edit: 'Düzenle',
+    AppIcons.share: 'Paylaş',
+  };
 
   static const Duration _duration = Duration(milliseconds: 350);
   static const Curve _curve = Curves.easeOutCubic;
@@ -125,6 +139,7 @@ class AppBarActions extends StatelessWidget {
       height: _buttonSize,
       child: IconButton(
         onPressed: () => onIconTap?.call(icon),
+        tooltip: _labels[icon],
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints.tightFor(
           width: _buttonSize,

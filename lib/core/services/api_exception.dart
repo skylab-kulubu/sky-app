@@ -136,6 +136,7 @@ class ApiException implements Exception {
   /// Yanıt gövdesini problem+json nesnesi olarak çözer; başka biçimde boş.
   static Map<String, Object?> _problem(Object? data) {
     Object? body = data;
+    if (body is List<int>) body = utf8.decode(body, allowMalformed: true);
     if (body is String && body.isNotEmpty) {
       try {
         body = jsonDecode(body);

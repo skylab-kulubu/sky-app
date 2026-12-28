@@ -9,10 +9,8 @@ import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/models/link_item.dart';
 import 'package:sky_app/core/services/api_exception.dart';
-import 'package:sky_app/core/services/handoff_service.dart';
 import 'package:sky_app/core/services/webview_service.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
-import 'package:sky_app/core/widgets/handoff_sheet.dart';
 import 'package:sky_app/features/profile/data/models/activity.dart';
 import 'package:sky_app/features/profile/data/models/feedback_link.dart';
 import 'package:sky_app/features/profile/presentation/providers/activity_provider.dart';
@@ -95,11 +93,6 @@ class _ActivityListState extends State<ActivityList> {
   }
 
   Future<void> _openFeedback(FeedbackLink link) async {
-    final path = HandoffService.pathOf(HandoffTarget.forms, link.url);
-    if (path != null) {
-      await HandoffSheet.show(context, target: HandoffTarget.forms, path: path);
-      return;
-    }
     await WebviewService.openLink(
       context,
       LinkItem(

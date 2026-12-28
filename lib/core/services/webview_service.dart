@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_custom_tabs/flutter_custom_tabs.dart' as custom_tabs;
@@ -31,7 +33,16 @@ class WebviewService {
   /// doluyor ve site kendiliğinden giriş başlatmıyor. Giriş yapmış kullanıcıya
   /// [HandoffSheet] ile açılıyor; SKYFORMS'a giden kısa bağlantılar da öyle.
   static Future<void> openLink(BuildContext context, LinkItem link) async {
-    var uri = Uri.parse(link.url);
+    var uri = Uri.tryParse(link.url.trim());
+    // Adreslerin bir kısmını kullanıcılar yazıyor (LinkedIn, kayıt formu);
+    // bozuk ya da web dışı bir adres uygulamayı düşürmesin.
+    if (uri == null || !(uri.isScheme('https') || uri.isScheme('http'))) {
+      log('Geçersiz bağlantı: ${link.name}');
+      ScaffoldMessenger.maybeOf(
+        context,
+      )?.showSnackBar(const SnackBar(content: Text('Bağlantı açılamadı.')));
+      return;
+    }
 
     if (kIsWeb) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);

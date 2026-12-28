@@ -33,8 +33,17 @@ class ActivityProvider extends ChangeNotifier {
   /// Her durumda yeniden yükler ("tekrar dene").
   Future<void> refresh(String userId) => _load(userId);
 
+  /// Çıkışta boşaltır; süren isteğin yanıtı da yok sayılıyor.
+  void reset() {
+    _loadedUserId = null;
+    _activities = [];
+    _isLoading = false;
+    _error = null;
+    notifyListeners();
+  }
+
   Future<void> _load(String userId) async {
-    if (_isLoading) return;
+    if (_isLoading && _loadedUserId == userId) return;
 
     if (_loadedUserId != userId) _activities = [];
     _loadedUserId = userId;
@@ -42,14 +51,18 @@ class ActivityProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
 
+    List<Activity> activities = [];
+    ApiException? error;
     try {
-      _activities = await _service.fetchMyActivities();
-    } on ApiException catch (e) {
+      activities = await _service.fetchMyActivities();
+    } catch (e) {
       log('Aktiviteler yüklenemedi: $e');
-      _activities = [];
-      _error = e;
+      error = ApiException.from(e);
     }
 
+    if (_loadedUserId != userId) return;
+    _activities = activities;
+    _error = error;
     _isLoading = false;
     notifyListeners();
   }

@@ -4,7 +4,6 @@ import 'package:sky_app/core/constants/app_colors.dart';
 import 'package:sky_app/core/constants/app_paddings.dart';
 import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
-import 'package:go_router/go_router.dart';
 import 'package:sky_app/core/widgets/color_glow.dart';
 import 'package:sky_app/core/widgets/sky_button.dart';
 import 'package:sky_app/features/auth/presentation/providers/user_provider.dart';

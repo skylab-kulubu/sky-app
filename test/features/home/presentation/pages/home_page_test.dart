@@ -47,11 +47,7 @@ Future<void> _pumpPage(WidgetTester tester, FakeEventProvider fake) async {
 }
 
 Future<void> _pull(WidgetTester tester) async {
-  await tester.fling(
-    find.byType(SingleChildScrollView),
-    const Offset(0, 300),
-    1000,
-  );
+  await tester.fling(find.byType(CustomScrollView), const Offset(0, 300), 1000);
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
   await tester.pumpAndSettle();

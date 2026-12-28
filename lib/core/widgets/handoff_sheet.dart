@@ -15,7 +15,7 @@ import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/services/handoff_service.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
-import 'package:sky_app/core/widgets/sky_button.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 import 'package:sky_app/features/auth/presentation/providers/user_provider.dart';
 
 part 'handoff_sheetmodel.dart';
@@ -110,15 +110,16 @@ class _HandoffSheetState extends HandoffSheetmodel {
   Widget _body() {
     final error = this.error;
     if (error != null) {
-      return _message(
+      return PageMessage(
         icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
         title: 'Sayfa Açılamadı',
         message: errorDetail ?? error.userMessage,
+        onRetry: onRetry,
       );
     }
 
     if (kIsWeb) {
-      return _message(
+      return PageMessage(
         icon: AppIcons.browser,
         title: widget.target.label,
         message:
@@ -145,48 +146,6 @@ class _HandoffSheetState extends HandoffSheetmodel {
             child: const Center(child: CircularProgressIndicator.adaptive()),
           ),
       ],
-    );
-  }
-
-  Widget _message({
-    required String icon,
-    required String title,
-    required String message,
-  }) {
-    return Center(
-      child: Padding(
-        padding: AppPaddings.mainPaddingAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              icon,
-              size: AppSizes.iconLarge,
-              color: context.textTertiary,
-            ),
-            const SizedBox(height: AppSizes.bigSpace),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSizes.smallSpace),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.textTertiary,
-              ),
-            ),
-            if (!kIsWeb) ...[
-              const SizedBox(height: AppSizes.largeSpace),
-              SkyButton(text: 'Tekrar Dene', onPressed: onRetry),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

@@ -11,7 +11,10 @@
     <uses-feature
         android:name="android.hardware.nfc"
         android:required="false" />
+    <!-- Yedek kapalı: oturum token'ları Keystore anahtarıyla şifreli, başka
+         cihaza dönen yedekte çözülemiyor. -->
     <application
+        android:allowBackup="false"
         android:label="SkyApp"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
@@ -61,6 +64,8 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <package android:name="com.google.android.apps.walletnfcrel" />
+        <package android:name="com.samsung.android.spay" />
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

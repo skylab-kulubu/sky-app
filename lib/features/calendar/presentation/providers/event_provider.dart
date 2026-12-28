@@ -27,20 +27,12 @@ class EventProvider extends ChangeNotifier {
     final upcoming = _events
         .where((e) => e.isUpcoming && !e.isDraft && !e.isCancelled)
         .toList();
-    upcoming.sort((a, b) {
-      final aStart = a.startDateTime;
-      final bStart = b.startDateTime;
-      if (aStart == null || bStart == null) return 0;
-      return aStart.compareTo(bStart);
-    });
-    return upcoming;
+    return upcoming..sort(EventModel.byStart);
   }
 
   String _searchQuery = '';
 
   /// Etkinlikler sekmesindeki arama kutusunun metni; boşsa arama yok.
-  String get searchQuery => _searchQuery;
-
   void setSearchQuery(String query) {
     final trimmed = query.trim();
     if (trimmed == _searchQuery) return;
@@ -75,19 +67,9 @@ class EventProvider extends ChangeNotifier {
     for (final event in searchedEvents) {
       (event.isUpcoming ? upcoming : past).add(event);
     }
-    upcoming.sort((a, b) => _byStart(a, b));
-    past.sort((a, b) => _byStart(a, b, newestFirst: true));
+    upcoming.sort(EventModel.byStart);
+    past.sort((a, b) => EventModel.byStart(a, b, newestFirst: true));
     return (upcoming: upcoming, past: past);
-  }
-
-  /// Başlangıca göre; tarihi okunamayan en sona.
-  static int _byStart(EventModel a, EventModel b, {bool newestFirst = false}) {
-    final aStart = a.startDateTime;
-    final bStart = b.startDateTime;
-    if (aStart == null || bStart == null) {
-      return (aStart == null ? 1 : 0) - (bStart == null ? 1 : 0);
-    }
-    return newestFirst ? bStart.compareTo(aStart) : aStart.compareTo(bStart);
   }
 
   /// Büyük/küçük harf ve i/ı farkını yok sayar; `toLowerCase` Türkçeyi bilmiyor
@@ -118,14 +100,31 @@ class EventProvider extends ChangeNotifier {
   /// veri gelmeden kapatıyordu.
   Future<void> _load() => _inFlight ??= _run();
 
+  /// Her [reset]'te artıyor; önceki kullanıcının geç gelen yanıtı yok sayılsın.
+  int _session = 0;
+
+  /// Çıkışta boşaltır: liste düzenleyebilenin taslaklarını da taşıyor.
+  void reset() {
+    _session++;
+    _events = [];
+    _searchQuery = '';
+    _isInitialized = false;
+    _isLoading = false;
+    _error = null;
+    _inFlight = null;
+    notifyListeners();
+  }
+
   Future<void> _run() async {
+    final session = _session;
     _isLoading = true;
     notifyListeners();
 
     ApiException? error;
 
     try {
-      _events = await _eventService.fetchEvents();
+      final events = await _eventService.fetchEvents();
+      if (session == _session) _events = events;
     } on ApiException catch (e) {
       log('Etkinlikler yüklenemedi: $e');
       // Eldeki liste korunuyor: ağ koptu diye ekrandaki etkinlikler kaybolmamalı.
@@ -137,13 +136,14 @@ class EventProvider extends ChangeNotifier {
         ApiErrorType.server,
         message: 'Etkinlikler işlenemedi',
       );
-    } finally {
-      _error = error;
-      _isLoading = false;
-      _isInitialized = true;
-      _inFlight = null;
-      notifyListeners();
     }
+
+    if (session != _session) return;
+    _error = error;
+    _isLoading = false;
+    _isInitialized = true;
+    _inFlight = null;
+    notifyListeners();
   }
 
   Future<JoinResult> joinEvent(String eventId) =>

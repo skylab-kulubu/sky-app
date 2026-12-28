@@ -46,6 +46,9 @@ class RouterManager {
 
       GoRoute(
         path: '/webview',
+        // Web'de adres elle açılırsa `extra` gelmiyor.
+        redirect: (context, state) =>
+            state.extra is Map<String, String> ? null : '/home',
         builder: (context, state) {
           final extra = state.extra as Map<String, String>;
           return WebviewPage(url: extra['url']!, title: extra['title']!);

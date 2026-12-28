@@ -14,9 +14,7 @@ import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/services/links_service.dart';
 import 'package:sky_app/core/widgets/app_bar_actions.dart';
 import 'package:sky_app/core/models/link_item.dart';
-import 'package:sky_app/core/services/handoff_service.dart';
 import 'package:sky_app/core/services/webview_service.dart';
-import 'package:sky_app/core/widgets/handoff_sheet.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
 import 'package:sky_app/core/widgets/bottom_scrim.dart';
 import 'package:sky_app/core/widgets/color_glow.dart';
@@ -311,20 +309,6 @@ class _EventDetailPageState extends EventDetailPagemodel {
           const SizedBox(height: AppSizes.bigSpace),
           _infoBlock(context, icon: AppIcons.location, title: event.location),
         ],
-        if (event.formUrl.isNotEmpty) ...[
-          _sectionHeader(context, 'Başvuru Formu'),
-          const SizedBox(height: AppSizes.bigSpace),
-          GestureDetector(
-            onTap: onFormTap,
-            behavior: HitTestBehavior.opaque,
-            child: _infoBlock(
-              context,
-              icon: AppIcons.form,
-              title: 'Formu Aç',
-              subtitle: formSubtitle,
-            ),
-          ),
-        ],
         _sectionHeader(context, 'Etkinlik Hakkında'),
         const SizedBox(height: AppSizes.bigSpace),
         _description(context),
@@ -525,13 +509,17 @@ class _EventDetailPageState extends EventDetailPagemodel {
                 ),
               ),
               if (onEdit != null)
-                GestureDetector(
-                  onTap: onEdit,
-                  behavior: HitTestBehavior.opaque,
-                  child: AppIcon(
-                    AppIcons.edit,
-                    size: AppSizes.iconSmall,
-                    color: AppColors.onCoverFaint,
+                Semantics(
+                  button: true,
+                  label: '$title bölümünü düzenle',
+                  child: GestureDetector(
+                    onTap: onEdit,
+                    behavior: HitTestBehavior.opaque,
+                    child: AppIcon(
+                      AppIcons.edit,
+                      size: AppSizes.iconSmall,
+                      color: AppColors.onCoverFaint,
+                    ),
                   ),
                 ),
             ],

@@ -76,9 +76,9 @@ class TeamProvider extends ChangeNotifier {
     ApiException? error;
     try {
       _teams = await _service.fetchTeams();
-    } on ApiException catch (e) {
+    } catch (e) {
       log('Ekipler yüklenemedi: $e');
-      error = e;
+      error = ApiException.from(e);
     } finally {
       // `finally`: beklenmedik hata da yükleme bayrağını kapatsın, yoksa sayfa bir
       // daha yenilenemezdi.

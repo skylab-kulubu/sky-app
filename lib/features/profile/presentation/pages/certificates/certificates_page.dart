@@ -6,13 +6,11 @@ import 'package:share_plus/share_plus.dart';
 import 'package:sky_app/core/constants/app_colors.dart';
 import 'package:sky_app/core/constants/app_icons.dart';
 import 'package:sky_app/core/constants/app_paddings.dart';
-import 'package:sky_app/core/constants/app_sizes.dart';
-import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/models/link_item.dart';
 import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/services/webview_service.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
-import 'package:sky_app/core/widgets/sky_button.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 import 'package:sky_app/core/widgets/tile_group.dart';
 import 'package:sky_app/features/profile/data/models/certificate.dart';
 import 'package:sky_app/features/profile/data/services/certificate_service.dart';
@@ -56,18 +54,18 @@ class _CertificatesPageState extends CertificatesPagemodel {
     final error = this.error;
     if (error != null && certificates.isEmpty) {
       return _scrollable(
-        _message(
+        PageMessage(
           icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
           title: 'Sertifikalar Yüklenemedi',
           message: error.userMessage,
-          showRetry: true,
+          onRetry: onRetry,
         ),
       );
     }
 
     if (certificates.isEmpty) {
       return _scrollable(
-        _message(
+        const PageMessage(
           icon: AppIcons.certificate,
           title: 'Henüz Sertifika Yok',
           message:
@@ -99,48 +97,6 @@ class _CertificatesPageState extends CertificatesPagemodel {
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [SliverFillRemaining(hasScrollBody: false, child: child)],
-    );
-  }
-
-  Widget _message({
-    required String icon,
-    required String title,
-    required String message,
-    bool showRetry = false,
-  }) {
-    return Center(
-      child: Padding(
-        padding: AppPaddings.mainPaddingAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              icon,
-              size: AppSizes.iconLarge,
-              color: context.textTertiary,
-            ),
-            const SizedBox(height: AppSizes.bigSpace),
-            Text(
-              title,
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSizes.smallSpace),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.textTertiary,
-              ),
-            ),
-            if (showRetry) ...[
-              const SizedBox(height: AppSizes.largeSpace),
-              SkyButton(text: 'Tekrar Dene', onPressed: onRetry),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

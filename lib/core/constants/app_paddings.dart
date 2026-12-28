@@ -6,14 +6,6 @@ class AppPaddings {
   static const mainPaddingVertical = EdgeInsets.symmetric(vertical: 16);
   static const newsTile = EdgeInsets.symmetric(horizontal: 16, vertical: 8);
 
-  static const horizontal8 = EdgeInsets.symmetric(horizontal: 8);
-  static const horizontal16Vertical8 = EdgeInsets.symmetric(
-    horizontal: 16,
-    vertical: 8,
-  );
-  static const cardContentPaddingHorizontal = EdgeInsets.symmetric(
-    horizontal: 8,
-  );
   static const buttonInternalPadding = EdgeInsets.symmetric(vertical: 10);
 
   /// AppBar leading'inin sol kenar boşluğu; actions'ınkiyle simetrik.
@@ -38,6 +30,7 @@ class AppPaddings {
 
   /// QR'ın sessiz bölgesi: beyaz zemin ile desen arası.
   static const skyPassQr = EdgeInsets.all(8);
+  static const walletSection = EdgeInsets.only(top: 16);
 
   /// Ayarlar satırının iç boşluğu. Satır yüksekliğini metin değil ikon
   /// dairesi belirlediği için dikeyde dar: 36 + 2×8 = 52.

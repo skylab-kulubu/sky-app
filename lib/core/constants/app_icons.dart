@@ -37,7 +37,6 @@ class AppIcons {
   static const String undo = 'undoSquare';
   static const String copy = 'copy';
   static const String share = 'share';
-  static const String play = 'play';
 
   // Navigation arrows
   static const String arrowBack = 'arrowLeft';
@@ -54,7 +53,6 @@ class AppIcons {
   // People
   static const String users2 = 'users2';
   static const String myTeam = 'userTick';
-  static const String group = 'group';
 
   // Content
   static const String clock = 'clock';
@@ -68,8 +66,6 @@ class AppIcons {
   static const String announcement = 'bullhorn';
   static const String task = 'task';
   static const String project = 'category';
-  static const String education = 'presentation';
-  static const String research = 'flask';
 
   // SkyPass hızlı eylemleri
   static const String studentCard = 'personalcard';
@@ -78,7 +74,6 @@ class AppIcons {
   // Profil bilgi satırları
   static const String certificate = 'awardCertificate';
   static const String medal = 'medalStar';
-  static const String university = 'buildings';
   static const String email = 'sms';
   static const String bug = 'bug';
 
@@ -92,12 +87,8 @@ class AppIcons {
   static const String themeLight = 'sun';
   static const String themeDark = 'moon';
 
-  // Hesap
-  static const String verified = 'verified';
-
   // Settings
   static const String permissions = 'shieldTick';
-  static const String support = 'envelope';
   static const String logout = 'logout6';
   static const String phoneChat = 'phoneChat';
   static const String legal = 'documentText';

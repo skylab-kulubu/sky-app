@@ -44,6 +44,10 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
   bool _busy = false;
   String? _lastRaw;
   DateTime? _lastRawAt;
+
+  /// Son kodun girişi alındı mı; alındıysa kod kameradan çıkana kadar yeniden
+  /// okunmuyor, yoksa "Giriş alındı"nın yerini "Zaten giriş yapmış" alıyordu.
+  bool _lastSucceeded = false;
   Timer? _resultTimer;
 
   @override
@@ -61,12 +65,7 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
       final all = await _service.fetchDoorEvents();
       if (!mounted) return;
       final upcoming = all.where((e) => e.isUpcoming).toList()
-        ..sort((a, b) {
-          final aStart = a.startDateTime;
-          final bStart = b.startDateTime;
-          if (aStart == null || bStart == null) return 0;
-          return aStart.compareTo(bStart);
-        });
+        ..sort(EventModel.byStart);
       setState(() {
         events = upcoming;
         isLoadingEvents = false;
@@ -207,6 +206,8 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
       selected = sessions[index];
       sessionTotal = null;
     });
+    // Aynı kod yeni oturumda hemen okunabilsin.
+    _lastRaw = null;
     _loadTotal();
   }
 
@@ -270,6 +271,11 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
         _show(const ScanResult(ScanResultKind.error, 'Kart okunamadı'));
         return;
       }
+      if (!card.hasReadableUid) {
+        await _nfc.finishSession(iosErrorMessage: 'Kart okunamadı');
+        _show(const ScanResult(ScanResultKind.error, 'Kart okunamadı'));
+        return;
+      }
       await _nfc.finishSession(iosAlertMessage: 'Kart okundu');
 
       try {
@@ -277,7 +283,7 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
           session.id,
           uid: card.normalizedHex,
         );
-        _showSuccess(done);
+        _showSuccess(session.id, done);
       } catch (e) {
         final error = ApiException.from(e);
         log('Kartla giriş alınamadı: $error');
@@ -290,7 +296,7 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
 
   /// Bir istek sürerken ya da aynı kod az önce okunduysa yok sayılıyor.
   Future<void> onDetect(BarcodeCapture capture) async {
-    final raw = capture.barcodes.firstOrNull?.rawValue;
+    final raw = capture.barcodes.firstOrNull?.rawValue?.trim();
     final session = selected?.session;
     if (raw == null || raw.isEmpty || session == null || _busy) return;
 
@@ -298,12 +304,15 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
     if (raw == _lastRaw &&
         _lastRawAt != null &&
         now.difference(_lastRawAt!) < _repeatWindow) {
+      if (_lastSucceeded) _lastRawAt = now;
       return;
     }
     _lastRaw = raw;
     _lastRawAt = now;
+    _lastSucceeded = false;
 
-    if (!DoorService.isSkyPassToken(raw)) {
+    final isWalletCode = DoorService.isWalletCode(raw);
+    if (!isWalletCode && !DoorService.isSkyPassToken(raw)) {
       _show(
         const ScanResult(ScanResultKind.error, 'Bu bir SkyPass kodu değil'),
       );
@@ -313,11 +322,12 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
     _busy = true;
     try {
       final done = await _service.checkIn(session.id, token: raw);
-      _showSuccess(done);
+      _lastSucceeded = true;
+      _showSuccess(session.id, done);
     } catch (e) {
       final error = ApiException.from(e);
       log('Kapı girişi alınamadı: $error');
-      _show(_resultForError(error, byCard: false));
+      _show(_resultForError(error, byCard: false, byWallet: isWalletCode));
     } finally {
       _busy = false;
     }
@@ -325,15 +335,34 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
 
   /// Girenin adı görünüyor; görevli karşısındakinin o kişi olduğunu teyit
   /// edebilsin.
-  void _showSuccess(DoorCheckIn done) {
-    if (done.total != null) setState(() => sessionTotal = done.total);
+  void _showSuccess(String sessionId, DoorCheckIn done) {
+    if (!mounted) return;
+    // İstek sürerken başka oturuma geçilmiş olabilir.
+    if (done.total != null && selected?.session.id == sessionId) {
+      setState(() => sessionTotal = done.total);
+    }
     _show(ScanResult(ScanResultKind.success, 'Giriş alındı', done.personName));
   }
 
   static ScanResult _resultForError(
     ApiException error, {
     required bool byCard,
+    bool byWallet = false,
   }) {
+    switch (error.code) {
+      case 'skypass_wallet_code_used':
+        return const ScanResult(
+          ScanResultKind.error,
+          'Cüzdan kodu kullanılmış',
+          'Cüzdanda yeni kodun görünmesini bekle.',
+        );
+      case 'skypass_wallet_rate_limited':
+        return const ScanResult(
+          ScanResultKind.error,
+          'Çok fazla hatalı cüzdan kodu',
+          'Biraz bekle veya SkyApp’teki QR’ı okut.',
+        );
+    }
     return switch (error.statusCode) {
       409 => const ScanResult(ScanResultKind.already, 'Zaten giriş yapmış'),
       // Kartta 404 iki anlama geliyor: kart kimseye eşli değil ya da kişinin
@@ -356,6 +385,11 @@ abstract class DoorScannerPagemodel extends State<DoorScannerPage> {
       400 when byCard => const ScanResult(
         ScanResultKind.error,
         'Kart numarası okunamadı',
+      ),
+      400 when byWallet => const ScanResult(
+        ScanResultKind.error,
+        'Cüzdan kodu geçersiz',
+        'Cüzdandaki yeni kodu veya SkyApp’teki QR’ı okut.',
       ),
       _ => ScanResult(ScanResultKind.error, error.userMessage),
     };

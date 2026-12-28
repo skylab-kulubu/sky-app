@@ -43,6 +43,10 @@ class ApiClient {
 
   TokenProvider? _tokenProvider;
 
+  /// Yenileme kesin olarak reddedildi, oturum bitti. `UserProvider` dinliyor;
+  /// yoksa uygulama girişli görünmeye devam edip her istekte 401 alıyordu.
+  void Function()? onSessionExpired;
+
   /// Süren yenileme işi. Paralel 401'ler bunu paylaşıyor: her istek ayrı bir
   /// yenileme başlatsaydı Keycloak ilk kullanılan refresh token'ı geçersiz
   /// kılar ve kalan istekler oturumu düşürürdü.
@@ -73,9 +77,15 @@ class ApiClient {
     final provider = _tokenProvider;
     if (provider == null) return Future.value(RefreshOutcome.unauthorized);
 
-    return _refreshInFlight ??= provider.refreshSession().whenComplete(() {
+    return _refreshInFlight ??= _refresh(provider).whenComplete(() {
       _refreshInFlight = null;
     });
+  }
+
+  Future<RefreshOutcome> _refresh(TokenProvider provider) async {
+    final outcome = await provider.refreshSession();
+    if (outcome == RefreshOutcome.unauthorized) onSessionExpired?.call();
+    return outcome;
   }
 }
 
@@ -110,6 +120,9 @@ class _AuthInterceptor extends Interceptor {
     if (outcome != RefreshOutcome.success) return handler.next(err);
 
     options.extra[ApiClient._retriedKey] = true;
+    // Dosya gövdesi bir kez okunabiliyor; tekrar için kopyası gerekiyor.
+    final data = options.data;
+    if (data is FormData) options.data = data.clone();
     await _attachToken(options);
 
     try {

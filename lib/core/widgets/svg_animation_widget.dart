@@ -146,7 +146,6 @@ class ParsedSvgPath {
   final List<ui.PathMetric> metrics;
 
   /// Cached total length (her metric'in length'inin toplamı).
-  late final double totalLength = metrics.fold(0.0, (sum, m) => sum + m.length);
 }
 
 /// Bir SVG'nin tüm path'lerini ve viewBox bilgisini taşıyan container.
@@ -585,7 +584,9 @@ class _SvgAnimationPainter extends CustomPainter {
     required this.effects,
     required this.t,
     required this.context,
-  }) : _renderStates = List.generate(
+  }) : _color = context.color,
+       _strokeWidth = context.strokeWidth,
+       _renderStates = List.generate(
          library.paths.length,
          (_) => PathRenderState(),
          growable: false,
@@ -595,6 +596,11 @@ class _SvgAnimationPainter extends CustomPainter {
   final List<SvgAnimationEffect> effects;
   final double t;
   final SvgAnimationContext context;
+
+  /// [context] tek nesne ve yerinde değişiyor; tema değişimi bu kopyalarla
+  /// anlaşılıyor.
+  final Color _color;
+  final double _strokeWidth;
 
   final List<PathRenderState> _renderStates;
 
@@ -682,8 +688,8 @@ class _SvgAnimationPainter extends CustomPainter {
   bool shouldRepaint(covariant _SvgAnimationPainter old) {
     return old.t != t ||
         old.library != library ||
-        old.context.color != context.color ||
-        old.context.strokeWidth != context.strokeWidth;
+        old._color != _color ||
+        old._strokeWidth != _strokeWidth;
   }
 }
 

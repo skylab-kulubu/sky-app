@@ -46,7 +46,7 @@ abstract class CertificatesPagemodel extends State<CertificatesPage> {
 
     switch (action) {
       case CertificateAction.openPdf:
-        _open(certificate.pdfUrl, certificate.eventName);
+        _open(certificate.pdfUrl, certificate.title);
       case CertificateAction.verify:
         _open(certificate.verifyUrl, 'Sertifika Doğrulama');
       case CertificateAction.share:

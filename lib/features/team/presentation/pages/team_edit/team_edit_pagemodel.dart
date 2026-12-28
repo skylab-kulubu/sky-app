@@ -65,7 +65,12 @@ abstract class TeamEditPagemodel extends State<TeamEditPage> {
 
   Team? get _edited => original?.copyWith(
     description: descriptionController.text.trim(),
-    longDescription: longDescriptionController.text.trim(),
+    // Dokunulmadıysa CMS'teki hâli gidiyor; düz metne çevrilince bağlantı ve
+    // kalın yazı gibi biçimler kayboluyor.
+    longDescription:
+        longDescriptionController.text == original?.longDescriptionText
+        ? null
+        : longDescriptionController.text.trim(),
     // Alanda kalan metin de etiket; onaya basmadan kaydedilirse kaybolmasın.
     topics: SkyTagEditor.withPending(topics, topicInputController.text),
     stack: SkyTagEditor.withPending(stack, stackInputController.text),
@@ -79,10 +84,7 @@ abstract class TeamEditPagemodel extends State<TeamEditPage> {
     final edited = _edited;
     if (original == null || edited == null) return false;
 
-    final before = original.copyWith(
-      longDescription: original.longDescriptionText,
-    );
-    return before.toCmsData().toString() != edited.toCmsData().toString();
+    return original.toCmsData().toString() != edited.toCmsData().toString();
   }
 
   /// Kısa açıklama CMS'te zorunlu.

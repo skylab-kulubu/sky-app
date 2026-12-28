@@ -27,13 +27,34 @@ class CoreApi {
     String path, {
     Object? body,
     Map<String, String>? headers,
+    Duration? receiveTimeout,
   }) => _send(
     () => _dio.post<dynamic>(
       '$prefix$path',
       data: body,
-      options: Options(headers: headers),
+      options: Options(headers: headers, receiveTimeout: receiveTimeout),
     ),
   );
+
+  /// İmzalı Wallet kartı gibi ikili yanıtları JSON'a çevirmeden alır.
+  static Future<List<int>> postBytes(
+    String path, {
+    required String contentType,
+    required Duration receiveTimeout,
+  }) async {
+    final response = await _send(
+      () => _dio.post<dynamic>(
+        '$prefix$path',
+        options: Options(
+          headers: {'Accept': '$contentType, application/problem+json'},
+          responseType: ResponseType.bytes,
+          receiveTimeout: receiveTimeout,
+        ),
+      ),
+    );
+    if (response is List<int> && response.isNotEmpty) return response;
+    throw const ApiException(ApiErrorType.server);
+  }
 
   static Future<Object?> put(String path, {Object? body}) =>
       _send(() => _dio.put<dynamic>('$prefix$path', data: body));
@@ -50,8 +71,12 @@ class CoreApi {
     ),
   );
 
-  static Future<void> delete(String path) =>
-      _send(() => _dio.delete<dynamic>('$prefix$path'));
+  static Future<void> delete(String path, {Duration? receiveTimeout}) => _send(
+    () => _dio.delete<dynamic>(
+      '$prefix$path',
+      options: Options(receiveTimeout: receiveTimeout),
+    ),
+  );
 
   /// Gövdenin nesne olmasını bekler; değilse sunucu hatası sayılır.
   static Map<String, dynamic> object(Object? body, {required String what}) {

@@ -273,25 +273,29 @@ class _ExpandableNavBarState extends State<ExpandableNavBar>
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: _toggle,
-          child: Center(
-            child: AnimatedSwitcher(
-              duration: _iconSwitchDuration,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: ScaleTransition(
-                  scale: Tween<double>(
-                    begin: _iconSwitchScale,
-                    end: 1,
-                  ).animate(animation),
-                  child: child,
+          child: Semantics(
+            button: true,
+            label: _isOpen ? 'Menüyü kapat' : 'Yönetim menüsü',
+            child: Center(
+              child: AnimatedSwitcher(
+                duration: _iconSwitchDuration,
+                transitionBuilder: (child, animation) => FadeTransition(
+                  opacity: animation,
+                  child: ScaleTransition(
+                    scale: Tween<double>(
+                      begin: _iconSwitchScale,
+                      end: 1,
+                    ).animate(animation),
+                    child: child,
+                  ),
                 ),
-              ),
-              child: AppIcon(
-                _isOpen ? AppIcons.close : widget.menuIcon,
-                key: ValueKey(_isOpen),
-                size: AppSizes.icon,
-                // Navbar'daki seçili olmayan sekme ikonlarıyla aynı ton.
-                color: context.textSecondary,
+                child: AppIcon(
+                  _isOpen ? AppIcons.close : widget.menuIcon,
+                  key: ValueKey(_isOpen),
+                  size: AppSizes.icon,
+                  // Navbar'daki seçili olmayan sekme ikonlarıyla aynı ton.
+                  color: context.textSecondary,
+                ),
               ),
             ),
           ),

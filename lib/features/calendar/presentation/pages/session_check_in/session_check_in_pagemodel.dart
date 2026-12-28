@@ -20,6 +20,10 @@ abstract class SessionCheckInPagemodel extends State<SessionCheckInPage> {
 
   String? _lastRaw;
   DateTime? _lastRawAt;
+
+  /// Son kodla giriş alındı mı; alındıysa kod kameradan çıkana kadar yeniden
+  /// okunmuyor, yoksa "Katılımın alındı"nın yerini "zaten katıldın" alıyordu.
+  bool _lastSucceeded = false;
   Timer? _resultTimer;
 
   @override
@@ -38,10 +42,12 @@ abstract class SessionCheckInPagemodel extends State<SessionCheckInPage> {
     if (raw == _lastRaw &&
         _lastRawAt != null &&
         now.difference(_lastRawAt!) < _repeatWindow) {
+      if (_lastSucceeded) _lastRawAt = now;
       return;
     }
     _lastRaw = raw;
     _lastRawAt = now;
+    _lastSucceeded = false;
 
     final sessionId = AttendanceService.sessionIdFromQr(raw);
     if (sessionId == null) {
@@ -87,6 +93,7 @@ abstract class SessionCheckInPagemodel extends State<SessionCheckInPage> {
         return;
       }
 
+      _lastSucceeded = true;
       final eventName = await _service.eventName(session);
       _show(
         ScanResult(
@@ -131,6 +138,7 @@ abstract class SessionCheckInPagemodel extends State<SessionCheckInPage> {
   }
 
   void _refreshActivities() {
+    if (!mounted) return;
     final userId = context.read<UserProvider>().user?.id;
     if (userId == null) return;
     unawaited(context.read<ActivityProvider>().refresh(userId));

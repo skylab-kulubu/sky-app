@@ -39,15 +39,29 @@ class NewsProvider extends ChangeNotifier {
   /// Core'un haber yetkileri; "Haber Oluştur" ve düzenleme bunlara göre.
   NewsCapabilities get capabilities => _capabilities;
 
+  /// Her [resetCapabilities]'te artıyor; önceki kullanıcının geç gelen yanıtı
+  /// yok sayılsın.
+  int _session = 0;
+
   /// Yetkileri core'dan okur (oturum açılınca). Okunamazsa yetki yok sayılıyor;
   /// asıl kararı her istekte core veriyor.
   Future<void> loadCapabilities() async {
+    final session = _session;
+    var capabilities = NewsCapabilities.none;
     try {
-      _capabilities = await _service.fetchCapabilities();
+      capabilities = await _service.fetchCapabilities();
     } catch (e) {
       log('Haber yetkileri alınamadı: $e');
-      _capabilities = NewsCapabilities.none;
     }
+    if (session != _session) return;
+    _capabilities = capabilities;
+    notifyListeners();
+  }
+
+  /// Çıkışta; haberlerin kendisi herkese açık olduğu için kalıyor.
+  void resetCapabilities() {
+    _session++;
+    _capabilities = NewsCapabilities.none;
     notifyListeners();
   }
 
@@ -60,9 +74,9 @@ class NewsProvider extends ChangeNotifier {
     ApiException? error;
     try {
       _news = await _service.fetchNews();
-    } on ApiException catch (e) {
+    } catch (e) {
       log('Haberler yüklenemedi: $e');
-      error = e;
+      error = ApiException.from(e);
     } finally {
       _error = error;
       _isLoading = false;

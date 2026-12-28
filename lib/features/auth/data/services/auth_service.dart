@@ -291,7 +291,8 @@ class AuthService implements TokenProvider {
   Future<void> _saveTokens(String? access, String? refresh, String? id) async {
     await _storage.write(key: _accessTokenKey, value: access);
     await _storage.write(key: _refreshTokenKey, value: refresh);
-    await _storage.write(key: _idTokenKey, value: id);
+    // Yenileme yanıtında id_token gelmeyebiliyor; çıkış eldekini kullanıyor.
+    if (id != null) await _storage.write(key: _idTokenKey, value: id);
   }
 
   @override
@@ -321,7 +322,8 @@ class AuthService implements TokenProvider {
       log('Profil API hatası: $e');
     }
 
-    return jwtUser;
+    // Bu istek sırasında oturum reddedilip silinmiş olabilir.
+    return await readAccessToken() == null ? null : jwtUser;
   }
 
   String _generateCodeVerifier() {

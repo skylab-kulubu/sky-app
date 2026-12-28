@@ -72,7 +72,7 @@ class CertificateTile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          certificate.eventName,
+          certificate.title,
           // Uzun etkinlik adları iki satıra iniyor, rozet ve ok yerinde kalıyor.
           maxLines: 2,
           overflow: TextOverflow.ellipsis,

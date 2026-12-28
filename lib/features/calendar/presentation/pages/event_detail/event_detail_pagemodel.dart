@@ -63,6 +63,7 @@ abstract class EventDetailPagemodel extends State<EventDetailPage> {
   }
 
   Future<void> onManagePressed() async {
+    if (isUpdatingStatus) return;
     final action = await EventManageSheet.show(context, event);
     if (action == null || !mounted) return;
 
@@ -205,7 +206,12 @@ abstract class EventDetailPagemodel extends State<EventDetailPage> {
   /// Kaydedildiyse sayfayı yeni hâliyle yeniler, silindiyse detaydan çıkar.
   Future<void> onEditPressed() async {
     final result = await EventCreatePage.edit(context, event);
-    if (result == null || !mounted) return;
+    if (!mounted) return;
+
+    // Program düzenleme sayfasından da değişebiliyor; etkinlik kaydedilmeden
+    // çıkılsa bile.
+    if (result == null || !result.deleted) unawaited(_loadSchedule());
+    if (result == null) return;
 
     if (result.deleted) {
       final messenger = ScaffoldMessenger.of(context);
@@ -319,13 +325,18 @@ abstract class EventDetailPagemodel extends State<EventDetailPage> {
       hasTicket == true &&
       (event.phase == EventPhase.open || event.phase == EventPhase.closed);
 
-  String get joinButtonLabel => _publishFromBar ? 'Yayınla' : 'Katıl';
+  bool get _registersElsewhere => event.registrationUrl.isNotEmpty;
+
+  String get joinButtonLabel {
+    if (_publishFromBar) return 'Yayınla';
+    return _registersElsewhere ? 'Kayıt Ol' : 'Katıl';
+  }
 
   /// `null` ise alt buton gösterilmiyor.
   VoidCallback? get joinButtonAction {
     if (_publishFromBar) return onPublishPressed;
     if (isRegistered || event.phase != EventPhase.open) return null;
-    return onJoinPressed;
+    return _registersElsewhere ? onRegisterPressed : onJoinPressed;
   }
 
   /// Ad, tarih, konum ve uygulamada etkinliği açan bağlantıyla paylaşır.
@@ -343,31 +354,20 @@ abstract class EventDetailPagemodel extends State<EventDetailPage> {
     await SharePlus.instance.share(ShareParams(text: lines.join('\n')));
   }
 
-  /// SKYFORMS formları uygulama içinde girişli (web handoff), başka adresteki
-  /// form (Google Forms gibi) tarayıcıda açılıyor.
-  String? get _formsPath =>
-      HandoffService.pathOf(HandoffTarget.forms, event.formUrl);
-
-  String get formSubtitle =>
-      _formsPath != null ? 'SKY LAB hesabınla açılır' : 'Tarayıcıda açılır';
-
-  Future<void> onFormTap() async {
-    final path = _formsPath;
-    if (path != null) {
-      await HandoffSheet.show(context, target: HandoffTarget.forms, path: path);
-      return;
-    }
-    if (!mounted) return;
+  /// Kaydı form ya da başka bir site alıyor. Dönüşte bilet yeniden soruluyor;
+  /// form onaysızsa bilet hemen yazılmış olabilir.
+  Future<void> onRegisterPressed() async {
     await WebviewService.openLink(
       context,
       LinkItem(
-        name: 'Başvuru Formu',
+        name: 'Kayıt',
         description: '',
         icon: AppIcons.form,
         color: AppColors.purple,
-        url: event.formUrl,
+        url: event.registrationUrl,
       ),
     );
+    if (mounted) await _loadTicket();
   }
 
   /// Katılım kaydı geri alınamadığı için önce onay soruluyor.

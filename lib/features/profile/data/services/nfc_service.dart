@@ -23,7 +23,7 @@ class NfcService {
       readIso18092: false,
     );
 
-    return NfcCard(rawUid: tag.id.toUpperCase(), scannedAt: DateTime.now());
+    return NfcCard(rawUid: tag.id.toUpperCase());
   }
 
   Future<void> finishSession({

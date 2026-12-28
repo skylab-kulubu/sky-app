@@ -35,13 +35,7 @@ abstract class ScheduleDayFormPagemodel extends State<ScheduleDayFormPage> {
       DateTime(value.year, value.month, value.day);
 
   Future<void> onPickDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: date,
-      firstDate: DateTime(now.year - 1),
-      lastDate: DateTime(now.year + 2),
-    );
+    final picked = await pickDate(context, date);
     if (picked == null || !mounted) return;
     setState(() => date = _dateOnly(picked));
   }

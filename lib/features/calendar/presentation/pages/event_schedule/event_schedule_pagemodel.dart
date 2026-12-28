@@ -39,7 +39,19 @@ abstract class EventSchedulePagemodel extends State<EventSchedulePage> {
         error = apiError;
         isLoading = false;
       });
+      if (schedule.isEmpty) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(apiError.userMessage)));
     }
+  }
+
+  Future<void> onRetry() {
+    setState(() {
+      error = null;
+      isLoading = true;
+    });
+    return reload();
   }
 
   Future<void> _afterForm(bool didChange) async {

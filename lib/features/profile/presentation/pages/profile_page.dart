@@ -12,11 +12,13 @@ import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/features/auth/presentation/providers/user_provider.dart';
 import 'package:sky_app/features/calendar/presentation/pages/session_check_in/session_check_in_page.dart';
 import 'package:sky_app/features/profile/data/services/nfc_service.dart';
+import 'package:sky_app/features/profile/data/services/skypass_wallet_service.dart';
 import 'package:sky_app/features/profile/presentation/providers/activity_provider.dart';
 import 'package:sky_app/features/profile/presentation/widgets/activity_list.dart';
 import 'package:sky_app/features/profile/presentation/widgets/nfc_scan_overlay.dart';
 import 'package:sky_app/features/profile/presentation/widgets/quick_action_button.dart';
 import 'package:sky_app/features/profile/presentation/widgets/skypass_card.dart';
+import 'package:sky_app/features/profile/presentation/widgets/skypass_wallet_actions.dart';
 import 'package:sky_app/core/widgets/sky_refresh_indicator.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -34,6 +36,7 @@ class _ProfilePageState extends State<ProfilePage> {
   static const double _titleSpacing = 12;
 
   final SkyPassCardController _cardController = SkyPassCardController();
+  int _walletRefresh = 0;
 
   /// Eşleme sürerken ve kart yerine dönerken buton yerinde kalıyor.
   bool _isLinkRevealPending = false;
@@ -77,6 +80,11 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           const SizedBox(height: AppSizes.largeSpace),
           _quickActions(context, user, subtitle),
+          if (SkyPassWalletService.isSupportedPlatform)
+            SkyPassWalletActions(
+              key: ValueKey((user.id, _walletRefresh)),
+              userId: user.id,
+            ),
           const SizedBox(height: _sectionSpacing),
           _sectionTitle(context, 'Aktivitelerim'),
           const SizedBox(height: _titleSpacing),
@@ -88,10 +96,13 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   /// Profil (kart eşlemesi, ekipler) ve aktiviteler birlikte yenileniyor.
-  Future<void> _onRefresh(String userId) => Future.wait([
-    context.read<UserProvider>().reloadProfile(),
-    context.read<ActivityProvider>().refresh(userId),
-  ]);
+  Future<void> _onRefresh(String userId) async {
+    setState(() => _walletRefresh++);
+    await Future.wait([
+      context.read<UserProvider>().reloadProfile(),
+      context.read<ActivityProvider>().refresh(userId),
+    ]);
+  }
 
   /// "QR'ı Göster" kartı çeviriyor (karta dokunmakla aynı iş, keşfedilsin
   /// diye). Kapıda giriş alma yönetim menüsünde.

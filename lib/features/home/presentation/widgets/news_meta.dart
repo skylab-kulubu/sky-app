@@ -13,7 +13,10 @@ class NewsMeta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      spacing: AppSizes.midSpace,
+      runSpacing: AppSizes.smallSpace,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         if (item.formattedDate.isNotEmpty)
           Text(
@@ -22,8 +25,6 @@ class NewsMeta extends StatelessWidget {
               color: context.textTertiary,
             ),
           ),
-        if (item.formattedDate.isNotEmpty && item.isExpired)
-          const SizedBox(width: AppSizes.midSpace),
         // Soluk renk: bilgi veriyor, dikkat çekmiyor.
         if (item.isExpired)
           StatusChip(label: 'Tarihi geçti', color: context.textTertiary),

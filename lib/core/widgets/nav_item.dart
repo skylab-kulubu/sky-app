@@ -39,7 +39,15 @@ class NavItem extends StatelessWidget {
       tween: Tween<double>(begin: 0, end: isSelected ? 1 : 0),
       duration: _duration,
       curve: _curve,
-      builder: (context, t, _) => _pill(context, t),
+      // Etiket çoğu zaman görünmüyor; ekran okuyucuya hep söyleniyor.
+      builder: (context, t, _) => MergeSemantics(
+        child: Semantics(
+          button: true,
+          selected: isSelected,
+          label: label,
+          child: _pill(context, t),
+        ),
+      ),
     );
   }
 
@@ -86,20 +94,22 @@ class NavItem extends StatelessWidget {
   }
 
   Widget _label(BuildContext context, double t) {
-    return ClipRect(
-      child: Align(
-        alignment: Alignment.centerLeft,
-        widthFactor: t,
-        child: Padding(
-          padding: const EdgeInsets.only(left: AppSizes.midSpace),
-          child: Text(
-            label,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.clip,
-            style: context.textTheme.labelLarge?.copyWith(
-              fontWeight: FontWeight.w600,
-              color: context.accentColor,
+    return ExcludeSemantics(
+      child: ClipRect(
+        child: Align(
+          alignment: Alignment.centerLeft,
+          widthFactor: t,
+          child: Padding(
+            padding: const EdgeInsets.only(left: AppSizes.midSpace),
+            child: Text(
+              label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.clip,
+              style: context.textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+                color: context.accentColor,
+              ),
             ),
           ),
         ),

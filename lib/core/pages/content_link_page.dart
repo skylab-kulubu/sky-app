@@ -1,12 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sky_app/core/constants/app_icons.dart';
-import 'package:sky_app/core/constants/app_paddings.dart';
-import 'package:sky_app/core/constants/app_sizes.dart';
-import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
-import 'package:sky_app/core/widgets/sky_button.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 
 /// Paylaşılan bağlantıyla (`/news/<slug>`, `/events/<id>`) açılan içeriği tek
 /// kayıt ucundan yükleyip detayını gösterir. Link soğuk açılışta gelebildiği
@@ -66,48 +63,20 @@ class _ContentLinkPageState<T> extends State<ContentLinkPage<T>> {
       ),
       body: _error == null
           ? const Center(child: CircularProgressIndicator.adaptive())
-          : _message(context, _error!),
+          : _message(_error!),
     );
   }
 
-  Widget _message(BuildContext context, ApiException error) {
+  Widget _message(ApiException error) {
     final notFound = error.type == ApiErrorType.notFound;
 
-    return Center(
-      child: Padding(
-        padding: AppPaddings.mainPaddingAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              notFound ? AppIcons.search : AppIcons.warning,
-              size: AppSizes.iconLarge,
-              color: context.textTertiary,
-            ),
-            const SizedBox(height: AppSizes.bigSpace),
-            Text(
-              notFound ? widget.notFoundTitle : 'Yüklenemedi',
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSizes.smallSpace),
-            Text(
-              notFound
-                  ? 'Bağlantı hatalı ya da içerik kaldırılmış olabilir.'
-                  : error.userMessage,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.textTertiary,
-              ),
-            ),
-            if (!notFound) ...[
-              const SizedBox(height: AppSizes.largeSpace),
-              SkyButton(text: 'Tekrar Dene', onPressed: _load),
-            ],
-          ],
-        ),
-      ),
+    return PageMessage(
+      icon: notFound ? AppIcons.search : AppIcons.warning,
+      title: notFound ? widget.notFoundTitle : 'Yüklenemedi',
+      message: notFound
+          ? 'Bağlantı hatalı ya da içerik kaldırılmış olabilir.'
+          : error.userMessage,
+      onRetry: notFound ? null : _load,
     );
   }
 }

@@ -5,10 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:sky_app/core/constants/app_colors.dart';
 import 'package:sky_app/core/constants/app_icons.dart';
 import 'package:sky_app/core/constants/app_paddings.dart';
-import 'package:sky_app/core/constants/app_sizes.dart';
-import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 import 'package:sky_app/core/widgets/section_header.dart';
 import 'package:sky_app/core/widgets/settings_tile.dart';
 import 'package:sky_app/core/widgets/sky_button.dart';
@@ -60,10 +59,13 @@ class _EventSchedulePageState extends EventSchedulePagemodel {
           ),
         ),
         body: SkyRefreshIndicator(onRefresh: reload, child: _body()),
-        bottomNavigationBar: SafeArea(
-          minimum: AppPaddings.mainPaddingAll,
-          child: SkyButton(text: 'Gün Ekle', onPressed: onAddDay),
-        ),
+        // Program okunamadıysa altta "Tekrar Dene" duruyor.
+        bottomNavigationBar: error != null && schedule.isEmpty
+            ? null
+            : SafeArea(
+                minimum: AppPaddings.mainPaddingAll,
+                child: SkyButton(text: 'Gün Ekle', onPressed: onAddDay),
+              ),
       ),
     );
   }
@@ -75,20 +77,25 @@ class _EventSchedulePageState extends EventSchedulePagemodel {
 
     final error = this.error;
     if (error != null && schedule.isEmpty) {
-      return _message(
-        icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
-        title: 'Program Yüklenemedi',
-        message: error.userMessage,
+      return _scrollable(
+        PageMessage(
+          icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
+          title: 'Program Yüklenemedi',
+          message: error.userMessage,
+          onRetry: onRetry,
+        ),
       );
     }
 
     if (schedule.isEmpty) {
-      return _message(
-        icon: AppIcons.calendarAdd,
-        title: 'Program Boş',
-        message:
-            'Önce bir gün ekle, sonra o güne oturumlar. Yoklama oturum '
-            'bazında alınıyor; kapı okuyucusu bu oturumları kullanıyor.',
+      return _scrollable(
+        const PageMessage(
+          icon: AppIcons.calendarAdd,
+          title: 'Program Boş',
+          message:
+              'Önce bir gün ekle, sonra o güne oturumlar. Yoklama oturum '
+              'bazında alınıyor; kapı okuyucusu bu oturumları kullanıyor.',
+        ),
       );
     }
 
@@ -141,49 +148,11 @@ class _EventSchedulePageState extends EventSchedulePagemodel {
     );
   }
 
-  /// Boş ya da hata durumu; aşağı çekerek yenilenebilsin diye kaydırılabilir.
-  Widget _message({
-    required String icon,
-    required String title,
-    required String message,
-  }) {
+  /// Aşağı çekerek yenilenebilsin diye kaydırılabilir.
+  Widget _scrollable(Widget child) {
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverFillRemaining(
-          hasScrollBody: false,
-          child: Center(
-            child: Padding(
-              padding: AppPaddings.mainPaddingAll,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AppIcon(
-                    icon,
-                    size: AppSizes.iconLarge,
-                    color: context.textTertiary,
-                  ),
-                  const SizedBox(height: AppSizes.bigSpace),
-                  Text(
-                    title,
-                    style: context.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: AppSizes.smallSpace),
-                  Text(
-                    message,
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.bodyMedium?.copyWith(
-                      color: context.textTertiary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+      slivers: [SliverFillRemaining(hasScrollBody: false, child: child)],
     );
   }
 }

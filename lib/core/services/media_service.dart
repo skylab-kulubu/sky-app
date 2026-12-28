@@ -70,7 +70,11 @@ class MediaService {
   Future<UploadedImage> _upload(XFile image, String? purpose) async {
     // Gövde her denemede yeniden kuruluyor: MultipartFile bir kez okunabiliyor.
     final form = FormData.fromMap({
-      'file': await MultipartFile.fromFile(image.path, filename: image.name),
+      'file': MultipartFile.fromBytes(
+        // Web'de dosya yolu yok; bayt okumak iki tarafta da çalışıyor.
+        await image.readAsBytes(),
+        filename: image.name,
+      ),
       'purpose': ?purpose,
     });
 

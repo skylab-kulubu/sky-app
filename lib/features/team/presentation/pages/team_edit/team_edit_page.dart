@@ -10,6 +10,7 @@ import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 import 'package:sky_app/core/widgets/icon_circle.dart';
 import 'package:sky_app/core/widgets/section_header.dart';
 import 'package:sky_app/core/widgets/settings_tile.dart';
@@ -68,7 +69,7 @@ class _TeamEditPageState extends TeamEditPagemodel {
 
   Widget _body(BuildContext context) {
     final loadError = this.loadError;
-    if (loadError != null) return _error(context, loadError);
+    if (loadError != null) return _error(loadError);
     if (original == null) {
       return const Center(child: CircularProgressIndicator.adaptive());
     }
@@ -200,38 +201,12 @@ class _TeamEditPageState extends TeamEditPagemodel {
     );
   }
 
-  Widget _error(BuildContext context, ApiException error) {
-    return Center(
-      child: Padding(
-        padding: AppPaddings.mainPaddingAll,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(
-              error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
-              size: AppSizes.iconLarge,
-              color: context.textTertiary,
-            ),
-            const SizedBox(height: AppSizes.bigSpace),
-            Text(
-              'Ekip Yüklenemedi',
-              style: context.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSizes.smallSpace),
-            Text(
-              error.userMessage,
-              textAlign: TextAlign.center,
-              style: context.textTheme.bodyMedium?.copyWith(
-                color: context.textTertiary,
-              ),
-            ),
-            const SizedBox(height: AppSizes.largeSpace),
-            SkyButton(text: 'Tekrar Dene', onPressed: onRetry),
-          ],
-        ),
-      ),
+  Widget _error(ApiException error) {
+    return PageMessage(
+      icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
+      title: 'Ekip Yüklenemedi',
+      message: error.userMessage,
+      onRetry: onRetry,
     );
   }
 }

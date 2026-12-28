@@ -20,39 +20,42 @@ class QuickActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: context.tileColor,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap ?? () {},
-            child: SizedBox(
-              width: AppSizes.quickActionCircle,
-              height: AppSizes.quickActionCircle,
-              child: Center(
-                child: AppIcon(
-                  icon,
-                  size: AppSizes.iconMedium,
-                  color: context.textPrimary,
+    // Ekran okuyucu daireyi ve altındaki etiketi tek buton okusun.
+    return MergeSemantics(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Material(
+            color: context.tileColor,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap ?? () {},
+              child: SizedBox(
+                width: AppSizes.quickActionCircle,
+                height: AppSizes.quickActionCircle,
+                child: Center(
+                  child: AppIcon(
+                    icon,
+                    size: AppSizes.iconMedium,
+                    color: context.textPrimary,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        const SizedBox(height: AppSizes.midSpace),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: context.textTheme.labelSmall?.copyWith(
-            color: context.textPrimary,
+          const SizedBox(height: AppSizes.midSpace),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.labelSmall?.copyWith(
+              color: context.textPrimary,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

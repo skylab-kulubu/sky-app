@@ -19,10 +19,12 @@ class Certificate {
     required this.shareUrl,
     this.revokedAt,
     this.pdfUrl,
+    this.awardTitle = '',
   });
 
   factory Certificate.fromJson(Map<String, dynamic> json) {
     final event = json['event'] as Map<String, dynamic>? ?? const {};
+    final award = json['award'] as Map<String, dynamic>? ?? const {};
     final share = json['share'] as Map<String, dynamic>? ?? const {};
     return Certificate(
       serial: json['serial'] as String? ?? '',
@@ -40,6 +42,7 @@ class Certificate {
       shareTitle: share['title'] as String? ?? '',
       shareText: share['text'] as String? ?? '',
       shareUrl: _https(share['url']),
+      awardTitle: (award['title'] as String? ?? '').trim(),
     );
   }
 
@@ -61,6 +64,13 @@ class Certificate {
 
   /// Paylaşılan adres doğrulama sayfası, PDF değil.
   final String? shareUrl;
+
+  /// Yarışma ödülünün adı ("Birincilik"); katılım sertifikasında boş.
+  final String awardTitle;
+
+  /// Aynı etkinliğin katılım ve ödül sertifikaları karışmasın diye ödülde
+  /// başlık ödülün adı, etkinlik alt satırda.
+  String get title => awardTitle.isEmpty ? eventName : awardTitle;
 
   bool get isValid => status == CertificateStatus.valid;
 
@@ -89,6 +99,8 @@ class Certificate {
     return '${date.day} ${_months[date.month - 1]} ${date.year}';
   }
 
-  String get subtitle =>
-      [issuerLabel, issuedLabel].where((part) => part.isNotEmpty).join('  •  ');
+  String get subtitle => [
+    awardTitle.isEmpty ? issuerLabel : eventName,
+    issuedLabel,
+  ].where((part) => part.isNotEmpty).join('  •  ');
 }

@@ -9,9 +9,16 @@ import 'package:sky_app/core/widgets/sky_refresh_indicator.dart';
 /// [child] kaydırılabilir olmalı ve `AlwaysScrollableScrollPhysics` taşımalı;
 /// yoksa içerik ekranı doldurmadığında çekme başlamıyor.
 class EventsRefreshIndicator extends StatelessWidget {
-  const EventsRefreshIndicator({super.key, required this.child});
+  const EventsRefreshIndicator({
+    super.key,
+    required this.child,
+    this.onRefresh,
+  });
 
   final Widget child;
+
+  /// Etkinliklerle birlikte yenilenecek başka bir şey (ana sayfada haberler).
+  final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +36,7 @@ class EventsRefreshIndicator extends StatelessWidget {
     // widget ağaçtan kalkmış olabilir.
     final messenger = ScaffoldMessenger.of(context);
 
-    await provider.refresh();
+    await Future.wait([provider.refresh(), ?onRefresh?.call()]);
 
     final error = provider.error;
     if (error == null || provider.events.isEmpty) return;

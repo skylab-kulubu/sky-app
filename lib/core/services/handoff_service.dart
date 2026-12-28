@@ -88,7 +88,8 @@ class HandoffService {
   /// başka bir siteyse `null` — o zaman bağlantı tarayıcıda açılıyor.
   static String? pathOf(HandoffTarget target, String url) {
     final uri = Uri.tryParse(url);
-    if (uri == null || uri.host != Uri.parse(target.origin).host) return null;
+    if (uri == null || !uri.isScheme('https')) return null;
+    if (uri.host != Uri.parse(target.origin).host) return null;
     final path = uri.path.isEmpty ? '/' : uri.path;
     return uri.hasQuery ? '$path?${uri.query}' : path;
   }

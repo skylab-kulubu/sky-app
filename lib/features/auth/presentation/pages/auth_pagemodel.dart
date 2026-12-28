@@ -6,10 +6,9 @@ abstract class AuthPagemodel extends State<AuthPage> {
 
   Future<void> handleAuth() async {
     setState(() => isLoading = true);
-    final success = await context.read<UserProvider>().login();
-    if (!mounted) return;
-    setState(() => isLoading = false);
-
-    if (success) context.go('/home');
+    // Yönlendirme router'da: paylaşılan bağlantıyla gelindiyse ana sayfa
+    // yerine oraya gidiliyor.
+    await context.read<UserProvider>().login();
+    if (mounted) setState(() => isLoading = false);
   }
 }

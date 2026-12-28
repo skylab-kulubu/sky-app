@@ -93,8 +93,12 @@ class DoorService {
     );
   }
 
-  /// SkyPass kodu mu: ES256 imzalı, `sub`'u kullanıcı id'si. Asıl doğrulama
-  /// sunucuda; bu yalnız alakasız QR'ları göndermemek için.
+  static final _walletCode = RegExp(r'^SPW1:[A-Z2-7]{26}:[0-9]{8}$');
+
+  /// Core'un çevrimiçi doğruladığı dönen Wallet QR biçimi.
+  static bool isWalletCode(String raw) => _walletCode.hasMatch(raw.trim());
+
+  /// İmzalı SkyPass QR'ı. Asıl doğrulamayı core yapar.
   static bool isSkyPassToken(String raw) {
     final parts = raw.trim().split('.');
     if (parts.length != 3) return false;

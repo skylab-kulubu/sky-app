@@ -445,7 +445,20 @@ class _SkyPassQrState extends State<SkyPassQr> {
     } catch (e) {
       log('SkyPass kodu alınamadı: $e');
       if (!mounted) return;
-      setState(() => _failed = true);
+
+      // Eldeki kod geçerliyken ekranda kalıyor; dolmuşsa kapıda reddedileceği
+      // için yerine hata çiziliyor.
+      final token = _token;
+      if (token != null && !token.expiresWithin(_minRefreshDelay)) {
+        _refreshTimer = Timer(_minRefreshDelay, _load);
+        return;
+      }
+      setState(() {
+        _failed = true;
+        _token = null;
+        _qr = null;
+        _qrValue = null;
+      });
     }
   }
 
@@ -493,7 +506,9 @@ class _SkyPassQrState extends State<SkyPassQr> {
     } else if (qr == null) {
       child = Center(
         key: const ValueKey('loading'),
-        child: CircularProgressIndicator.adaptive(
+        // `adaptive` değil: iOS'takine renk verilemiyor, koyu temada beyaz
+        // zeminde kayboluyordu.
+        child: CircularProgressIndicator(
           valueColor: AlwaysStoppedAnimation(AppColors.skyPassForegroundMuted),
         ),
       );

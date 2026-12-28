@@ -109,12 +109,12 @@ abstract class EventCreatePagemodel extends State<EventCreatePage> {
       if (!mounted) return;
       setState(() {
         seasons = result;
-        // Düzenlemede etkinliğin sezonu; oluştururken aktif sezon, yoksa ilki.
-        final editingSeasonId = _editing?.seasonId ?? '';
-        season =
-            result.where((s) => s.id == editingSeasonId).firstOrNull ??
-            result.where((s) => s.active).firstOrNull ??
-            result.firstOrNull;
+        // Düzenlemede etkinliğin sezonu; sezonsuzsa boş kalıyor, yoksa kaydetmek
+        // onu habersizce bir sezona bağlardı. Oluştururken aktif sezon, yoksa ilki.
+        final editing = _editing;
+        season = editing != null
+            ? result.where((s) => s.id == editing.seasonId).firstOrNull
+            : result.where((s) => s.active).firstOrNull ?? result.firstOrNull;
         isLoadingSeasons = false;
       });
     } catch (e) {
@@ -147,6 +147,7 @@ abstract class EventCreatePagemodel extends State<EventCreatePage> {
       setState(() => cover = picked);
     } on PlatformException catch (e) {
       log('Görsel seçilemedi: $e');
+      if (!mounted) return;
       _showMessage('Galeriye erişilemedi. İzinleri kontrol et.');
     }
   }

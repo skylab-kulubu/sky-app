@@ -71,12 +71,12 @@ class _NewsEditPageState extends NewsEditPagemodel {
       body: ListView(
         padding: AppPaddings.mainPaddingAll,
         children: [
-          if (!isEditing) ...[
+          if (canChoosePublishOptions) ...[
             const SectionHeader('Yayın', isFirst: true),
             _publishOptions(context),
             if (isAnnouncement) _hint(context, announcementHint),
           ],
-          SectionHeader('Görsel', isFirst: isEditing),
+          SectionHeader('Görsel', isFirst: !canChoosePublishOptions),
           CoverPicker(
             image: image,
             imageUrl: currentImageUrl,

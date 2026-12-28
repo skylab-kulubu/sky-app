@@ -69,6 +69,7 @@ class EventModel {
     this.cancelNotified = false,
     this.registrationOpen,
     this.registrationClosed = false,
+    this.externalRegistrationUrl = '',
   });
 
   final String linkedin;
@@ -118,6 +119,15 @@ class EventModel {
 
   /// Elle kapatılmış mı; formdaki "Başvurular açık" anahtarı bunun tersi.
   final bool registrationClosed;
+
+  /// Kaydı başka bir site alıyorsa oranın adresi; formdan önce geliyor.
+  final String externalRegistrationUrl;
+
+  /// Kaydın alındığı adres: dış kayıt bağlantısı, yoksa başvuru formu. Boşsa
+  /// uygulamadaki "Katıl" geçerli. İkisi birden sunulmuyor: "Katıl" formu
+  /// beklemeden bilet yazıyor ve kontenjandan yer alıyor.
+  String get registrationUrl =>
+      externalRegistrationUrl.isNotEmpty ? externalRegistrationUrl : formUrl;
 
   bool get isDraft => status == 'draft';
 
@@ -179,6 +189,7 @@ class EventModel {
       cancelNotified: json['cancelNotifiedAt'] != null,
       registrationOpen: json['registrationOpen'] as bool?,
       registrationClosed: json['registrationClosed'] == true,
+      externalRegistrationUrl: json['externalRegistrationUrl'] as String? ?? '',
     );
   }
 
@@ -210,9 +221,18 @@ class EventModel {
   /// Bitişi geçmemiş etkinlikler "yaklaşan"; başlangıç baz alınsaydı çok günlük
   /// etkinlik sürerken düşerdi. Tarih okunamıyorsa listelenmiyor.
   bool get isUpcoming {
-    final reference = endDateTime ?? startDateTime;
-    if (reference == null) return false;
-    return !reference.isBefore(DateTime.now());
+    if (endDateTime == null && startDateTime == null) return false;
+    return !hasEnded;
+  }
+
+  /// Başlangıca göre sıra; tarihi okunamayan en sona.
+  static int byStart(EventModel a, EventModel b, {bool newestFirst = false}) {
+    final aStart = a.startDateTime;
+    final bStart = b.startDateTime;
+    if (aStart == null || bStart == null) {
+      return (aStart == null ? 1 : 0) - (bStart == null ? 1 : 0);
+    }
+    return newestFirst ? bStart.compareTo(aStart) : aStart.compareTo(bStart);
   }
 
   String get formattedDate {

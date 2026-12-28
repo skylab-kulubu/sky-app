@@ -151,11 +151,15 @@ class _SkyButtonState extends State<SkyButton>
           widget.icon!,
           const SizedBox(width: AppSizes.bigSpace),
         ],
-        Text(
-          widget.text,
-          style: context.textTheme.titleMedium?.copyWith(
-            color: _foreground(context),
-            fontWeight: FontWeight.w500,
+        Flexible(
+          child: Text(
+            widget.text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: context.textTheme.titleMedium?.copyWith(
+              color: _foreground(context),
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],

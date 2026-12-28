@@ -94,7 +94,7 @@ class _SettingsPageState extends SettingsPagemodel {
               ),
             ],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: AppSizes.largeSpace),
           TileGroup(
             children: [
               SettingsTile(

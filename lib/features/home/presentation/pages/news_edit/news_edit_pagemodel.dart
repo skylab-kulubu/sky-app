@@ -90,6 +90,10 @@ abstract class NewsEditPagemodel extends State<NewsEditPage> {
     super.dispose();
   }
 
+  /// Tür ve yayınlayan yalnız taslak açılırken seçiliyor. Gönderim yarıda
+  /// kaldıysa taslak core'da duruyor ve ikinci deneme bunları değiştirmiyor.
+  bool get canChoosePublishOptions => !isEditing && _news == null;
+
   String get pageTitle => switch ((isEditing, isAnnouncement)) {
     (true, true) => 'Duyuruyu Düzenle',
     (true, false) => 'Haberi Düzenle',
@@ -206,19 +210,28 @@ abstract class NewsEditPagemodel extends State<NewsEditPage> {
     }
 
     var published = false;
+    var approvalFailed = false;
     if (_capabilities.canApprove && news.awaitsApproval) {
       try {
         news = await _service.approve(news);
         published = true;
       } catch (e) {
-        // Gönderim tamam; onay panelden de verilebiliyor.
+        // Gönderim tamam. Core bazı kararları (haber e-postası gitsin mi gibi)
+        // açıkça istiyor; onlar panelde.
+        approvalFailed = true;
         log('Haber onaylanamadı: ${ApiException.from(e)}');
       }
     }
     if (!mounted) return;
 
     messenger.showSnackBar(
-      SnackBar(content: Text(_successMessage(news, published))),
+      SnackBar(
+        content: Text(
+          approvalFailed
+              ? 'Onaya gönderildi ama yayınlanamadı. Onayı panelden ver.'
+              : _successMessage(news, published),
+        ),
+      ),
     );
     Navigator.of(context).pop();
   }

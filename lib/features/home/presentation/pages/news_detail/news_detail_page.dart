@@ -143,7 +143,11 @@ class _NewsDetailPageState extends NewsDetailPagemodel {
         // verilmezse her karede baştan kuruluyor.
         child: ClipRRect(
           borderRadius: AppRadiuses.cardBorderRadius,
-          child: CoverImage(imageUrl: item.heroImage),
+          child: Semantics(
+            image: true,
+            label: item.heroAlt.isEmpty ? null : item.heroAlt,
+            child: CoverImage(imageUrl: item.heroImage),
+          ),
         ),
         builder: (context, child) {
           final currentHeight = (coverSize - _scrollOffset).clamp(

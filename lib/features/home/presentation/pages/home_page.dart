@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sky_app/core/constants/app_icons.dart';
 import 'package:sky_app/core/constants/app_sizes.dart';
-import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
 import 'package:sky_app/core/widgets/events_refresh_indicator.dart';
 import 'package:sky_app/features/calendar/presentation/providers/event_provider.dart';
@@ -50,71 +49,93 @@ class _HomePageState extends HomePagemodel {
 
     return Scaffold(
       body: EventsRefreshIndicator(
-        child: SingleChildScrollView(
+        onRefresh: context.read<NewsProvider>().refresh,
+        child: CustomScrollView(
           // İçerik ekranı doldurmasa da aşağı çekilebilsin.
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: AppPaddings.mainPaddingVertical,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: AppPaddings.mainPaddingHorizontal,
-                child: _sectionHeader(
-                  context,
-                  'Yaklaşan Etkinlikler',
-                  onSeeAll: () => context.go('/calendar'),
-                ),
+          slivers: [
+            SliverPadding(
+              padding: AppPaddings.mainPaddingVertical,
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(child: _aboveNews(context)),
+                  _newsList(),
+                  const SliverToBoxAdapter(
+                    child: SizedBox(height: AppSizes.navBarClearance),
+                  ),
+                ],
               ),
-              const SizedBox(height: HomePagemodel._titleSpacing),
-              _upcomingEvents(context),
-              const SizedBox(height: HomePagemodel._sectionSpacing),
-              Padding(
-                padding: AppPaddings.mainPaddingHorizontal,
-                child: _sectionHeader(context, 'Haberler'),
-              ),
-              const SizedBox(height: HomePagemodel._titleSpacing),
-              _newsList(),
-              const SizedBox(height: AppSizes.navBarClearance),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 
+  Widget _aboveNews(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: AppPaddings.mainPaddingHorizontal,
+          child: _sectionHeader(
+            context,
+            'Yaklaşan Etkinlikler',
+            onSeeAll: () => context.go('/calendar'),
+          ),
+        ),
+        const SizedBox(height: HomePagemodel._titleSpacing),
+        _upcomingEvents(context),
+        const SizedBox(height: HomePagemodel._sectionSpacing),
+        Padding(
+          padding: AppPaddings.mainPaddingHorizontal,
+          child: _sectionHeader(context, 'Haberler'),
+        ),
+        const SizedBox(height: HomePagemodel._titleSpacing),
+      ],
+    );
+  }
+
+  /// Satırlar görünmeye yakın kuruluyor; onlarca haberin görseli açılışta
+  /// birden inmesin.
   Widget _newsList() {
     final provider = context.watch<NewsProvider>();
 
     if (!provider.isInitialized) {
-      return const Padding(
-        padding: AppPaddings.newsTile,
-        child: Center(child: CircularProgressIndicator.adaptive()),
+      return const SliverToBoxAdapter(
+        child: Padding(
+          padding: AppPaddings.newsTile,
+          child: Center(child: CircularProgressIndicator.adaptive()),
+        ),
       );
     }
 
     final error = provider.error;
     if (error != null && provider.news.isEmpty) {
-      return _newsMessage(
-        context,
-        icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
-        title: 'Haberler Yüklenemedi',
-        message: error.userMessage,
+      return SliverToBoxAdapter(
+        child: _sectionMessage(
+          context,
+          icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
+          title: 'Haberler Yüklenemedi',
+          message: error.userMessage,
+          onRetry: provider.refresh,
+          isRetrying: provider.isLoading,
+        ),
       );
     }
 
     if (provider.news.isEmpty) {
-      return _newsMessage(
-        context,
-        icon: AppIcons.announcement,
-        title: 'Haber Yok',
-        message: 'Kulüpten yeni haberler burada görünecek.',
+      return SliverToBoxAdapter(
+        child: _sectionMessage(
+          context,
+          icon: AppIcons.announcement,
+          title: 'Haber Yok',
+          message: 'Kulüpten yeni haberler burada görünecek.',
+        ),
       );
     }
 
-    return ListView.separated(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
+    return SliverList.separated(
       itemCount: provider.news.length,
       separatorBuilder: (_, _) =>
           const SizedBox(height: HomePagemodel._newsItemGap),
@@ -122,11 +143,55 @@ class _HomePageState extends HomePagemodel {
     );
   }
 
-  Widget _newsMessage(
+  Widget _upcomingEvents(BuildContext context) {
+    final provider = context.watch<EventProvider>();
+
+    // Hata yalnızca elde hiç etkinlik yokken gösteriliyor; liste doluyken
+    // yenileme hatası SnackBar'a düşüyor (bkz. EventsRefreshIndicator).
+    final error = provider.error;
+    if (error != null && provider.events.isEmpty) {
+      return _sectionMessage(
+        context,
+        icon: error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
+        title: 'Etkinlikler Yüklenemedi',
+        message: error.userMessage,
+        onRetry: provider.refresh,
+        isRetrying: provider.isLoading,
+      );
+    }
+
+    final events = provider.upcomingEvents;
+
+    if (events.isEmpty) {
+      return _sectionMessage(
+        context,
+        icon: AppIcons.calendar,
+        title: 'Yaklaşan Etkinlik Yok',
+        message: 'Katılabileceğin etkinlikler burada görünecek.',
+      );
+    }
+
+    final visible = events.take(HomePagemodel._maxUpcomingEvents).toList();
+
+    return ListView.separated(
+      shrinkWrap: true,
+      padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: visible.length,
+      separatorBuilder: (_, _) =>
+          const SizedBox(height: HomePagemodel._newsItemGap),
+      itemBuilder: (context, index) => UpcomingEventTile(event: visible[index]),
+    );
+  }
+
+  /// Bölümün boş ya da hata satırı; haber başlıklarıyla aynı hizada.
+  Widget _sectionMessage(
     BuildContext context, {
     required String icon,
     required String title,
     required String message,
+    VoidCallback? onRetry,
+    bool isRetrying = false,
   }) {
     return Padding(
       padding: AppPaddings.newsTile,
@@ -162,6 +227,7 @@ class _HomePageState extends HomePagemodel {
                     height: HomePagemodel._messageLineHeight,
                   ),
                 ),
+                if (onRetry != null) _retry(context, onRetry, isRetrying),
               ],
             ),
           ),
@@ -170,149 +236,32 @@ class _HomePageState extends HomePagemodel {
     );
   }
 
-  Widget _upcomingEvents(BuildContext context) {
-    final provider = context.watch<EventProvider>();
-
-    // Hata yalnızca elde hiç etkinlik yokken gösteriliyor; liste doluyken
-    // yenileme hatası SnackBar'a düşüyor (bkz. EventsRefreshIndicator).
-    final error = provider.error;
-    if (error != null && provider.events.isEmpty) {
-      return _eventsError(context, error, provider.isLoading);
+  /// İstek sürerken metnin yerini gösterge alıyor; satır yerinde kalıyor.
+  Widget _retry(BuildContext context, VoidCallback onRetry, bool isRetrying) {
+    if (isRetrying) {
+      return const Padding(
+        padding: AppPaddings.buttonInternalPadding,
+        child: SizedBox(
+          width: HomePagemodel._retrySpinner,
+          height: HomePagemodel._retrySpinner,
+          child: CircularProgressIndicator.adaptive(
+            strokeWidth: HomePagemodel._retrySpinnerStroke,
+          ),
+        ),
+      );
     }
 
-    final events = provider.upcomingEvents;
-
-    if (events.isEmpty) return _emptyEvents(context);
-
-    final visible = events.take(HomePagemodel._maxUpcomingEvents).toList();
-
-    return ListView.separated(
-      shrinkWrap: true,
-      padding: EdgeInsets.zero,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: visible.length,
-      separatorBuilder: (_, _) =>
-          const SizedBox(height: HomePagemodel._newsItemGap),
-      itemBuilder: (context, index) => UpcomingEventTile(event: visible[index]),
-    );
-  }
-
-  Widget _emptyEvents(BuildContext context) {
-    return Padding(
-      padding: AppPaddings.newsTile,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // İkon görsel genişliğinde bir alana ortalanıyor; metinler haber
-          // başlıklarıyla aynı hizada başlıyor.
-          SizedBox(
-            width: AppSizes.thumbnail,
-            child: Center(
-              child: AppIcon(
-                AppIcons.calendar,
-                size: AppSizes.iconLarge,
-                color: context.textTertiary,
-              ),
-            ),
+    return GestureDetector(
+      onTap: onRetry,
+      child: Padding(
+        padding: AppPaddings.buttonInternalPadding,
+        child: Text(
+          'Tekrar Dene',
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.accentColor,
+            fontWeight: FontWeight.w600,
           ),
-          const SizedBox(width: AppSizes.bigSpace),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Yaklaşan Etkinlik Yok',
-                  style: context.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSizes.smallSpace),
-                Text(
-                  'Katılabileceğin etkinlikler burada görünecek.',
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.textTertiary,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Boş durumla aynı satır düzeninde; haber başlıklarıyla hiza bozulmasın.
-  Widget _eventsError(
-    BuildContext context,
-    ApiException error,
-    bool isRetrying,
-  ) {
-    return Padding(
-      padding: AppPaddings.newsTile,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: AppSizes.thumbnail,
-            child: Center(
-              child: AppIcon(
-                error.isConnectivityIssue ? AppIcons.wifiOff : AppIcons.warning,
-                size: AppSizes.iconLarge,
-                color: context.textTertiary,
-              ),
-            ),
-          ),
-          const SizedBox(width: AppSizes.bigSpace),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Etkinlikler Yüklenemedi',
-                  style: context.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: AppSizes.smallSpace),
-                Text(
-                  error.userMessage,
-                  style: context.textTheme.bodyMedium?.copyWith(
-                    color: context.textTertiary,
-                    height: 1.35,
-                  ),
-                ),
-                // İstek sürerken metnin yerini gösterge alıyor; satır
-                // yerinde kaldığı için dokunmanın başka bir karşılığı yok.
-                if (isRetrying)
-                  const Padding(
-                    padding: AppPaddings.buttonInternalPadding,
-                    child: SizedBox(
-                      width: HomePagemodel._retrySpinner,
-                      height: HomePagemodel._retrySpinner,
-                      child: CircularProgressIndicator.adaptive(
-                        strokeWidth: HomePagemodel._retrySpinnerStroke,
-                      ),
-                    ),
-                  )
-                else
-                  GestureDetector(
-                    onTap: () => context.read<EventProvider>().refresh(),
-                    child: Padding(
-                      padding: AppPaddings.buttonInternalPadding,
-                      child: Text(
-                        'Tekrar Dene',
-                        style: context.textTheme.bodyMedium?.copyWith(
-                          color: context.accentColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -15,6 +15,7 @@ import 'package:sky_app/core/constants/app_sizes.dart';
 import 'package:sky_app/core/extensions/context_extensions.dart';
 import 'package:sky_app/core/services/api_exception.dart';
 import 'package:sky_app/core/widgets/app_icon.dart';
+import 'package:sky_app/core/widgets/page_message.dart';
 import 'package:sky_app/core/widgets/section_header.dart';
 import 'package:sky_app/core/widgets/settings_tile.dart';
 import 'package:sky_app/core/widgets/tile_group.dart';
@@ -64,17 +65,16 @@ class _DoorScannerPageState extends DoorScannerPagemodel {
       body: isLoadingEvents
           ? const Center(child: CircularProgressIndicator.adaptive())
           : eventsError != null
-          ? ScanMessage(
+          ? PageMessage(
               icon: eventsError!.isConnectivityIssue
                   ? AppIcons.wifiOff
                   : AppIcons.warning,
               title: 'Etkinlikler Yüklenemedi',
               message: eventsError!.userMessage,
-              actionLabel: 'Tekrar Dene',
-              onAction: onRetryEvents,
+              onRetry: onRetryEvents,
             )
           : events.isEmpty
-          ? ScanMessage(
+          ? const PageMessage(
               icon: AppIcons.calendar,
               title: 'Okutulacak Etkinlik Yok',
               message:

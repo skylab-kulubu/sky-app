@@ -1,16 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Gün seçtirir; vazgeçilirse `null`. [current] normal aralığın dışındaysa
+/// (eski bir etkinliği düzenlerken) aralık ona kadar genişliyor, yoksa
+/// `showDatePicker` hata veriyor.
+Future<DateTime?> pickDate(BuildContext context, DateTime current) {
+  final now = DateTime.now();
+  final first = DateTime(now.year - 1);
+  final last = DateTime(now.year + 2);
+
+  return showDatePicker(
+    context: context,
+    initialDate: current,
+    firstDate: current.isBefore(first) ? current : first,
+    lastDate: current.isAfter(last) ? current : last,
+  );
+}
+
 /// Önce tarih, sonra saat seçtirir (24 saat). Tarihte vazgeçilirse `null`;
 /// saatte vazgeçilirse gün [current]'ın saatiyle dönüyor.
 Future<DateTime?> pickDateTime(BuildContext context, DateTime current) async {
-  final now = DateTime.now();
-
-  final date = await showDatePicker(
-    context: context,
-    initialDate: current,
-    firstDate: DateTime(now.year - 1),
-    lastDate: DateTime(now.year + 2),
-  );
+  final date = await pickDate(context, current);
   if (date == null || !context.mounted) return null;
 
   final time = await showTimePicker(

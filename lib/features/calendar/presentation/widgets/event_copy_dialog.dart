@@ -66,6 +66,8 @@ class _EventCopyDialogState extends State<EventCopyDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      // Klavye açılınca küçük ekranda taşmasın.
+      scrollable: true,
       backgroundColor: context.tileColor,
       shape: const RoundedRectangleBorder(
         borderRadius: AppRadiuses.cardBorderRadius,
